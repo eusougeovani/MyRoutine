@@ -2,12 +2,18 @@ import { entrarComGoogle, sair, aoMudarUsuario } from "./firebase.js";
 import { iniciarAgenda, pararAgenda, novaTarefa, aoMudarMeds } from "./agenda.js";
 import { abrirLista, abrirMed } from "./meds-ui.js";
 import { iniciarTrabalho, pararTrabalho } from "./trabalho.js";
+import { prefs, aplicar } from "./prefs.js";
+import { abrirConfig } from "./config-ui.js";
+import { iniciarPendencias, pararPendencias } from "./pendencias.js";
+import { iniciarPWA, observarSW } from "./pwa.js";
 import { iniciarHumor, pararHumor } from "./humor.js";
 import { reagendar, ativarAvisos, textoStatus } from "./scheduler.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+aplicar();
+const mods = prefs().mods, iniciados = new Set();
 let config = { appName: "My Routine" };
 const TITULOS = { hoje: "Hoje", calendario: "Calendário", humor: "Humor", mais: "Mais", trabalho: "Trabalho" };
 
@@ -18,8 +24,16 @@ async function carregarConfig() {
 }
 
 /* ---------- Navegação por hash ---------- */
+// Módulos só abrem seus listeners do Firestore quando visitados (poupa a cota gratuita)
+function sob(view) {
+  if (view === "humor" && !iniciados.has(view)) { iniciados.add(view); iniciarHumor(); }
+  if (view === "trabalho" && !iniciados.has(view)) { iniciados.add(view); iniciarTrabalho(); }
+}
 function rotear() {
-  const view = TITULOS[location.hash.slice(1)] ? location.hash.slice(1) : "hoje";
+  if (location.hash === "#nova") { location.hash = "#hoje"; novaTarefa(); return; }   // atalho do ícone
+  let view = TITULOS[location.hash.slice(1)] ? location.hash.slice(1) : "hoje";
+  if (view === "trabalho" && !mods.trabalho) view = "hoje";
+  sob(view);
   $$("[data-view]").forEach(s => (s.hidden = s.dataset.view !== view));
   $$("[data-nav]").forEach(a =>
     a.dataset.nav === (view === "trabalho" ? "mais" : view) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -47,6 +61,10 @@ $("#novo-humor").addEventListener("click", () => {
 });
 $("#novo-trabalho").addEventListener("click", () => { folha.close(); novaTarefa(undefined, "bloco"); });
 $("#btn-trabalho").addEventListener("click", () => (location.hash = "#trabalho"));
+$("#btn-config").addEventListener("click", abrirConfig);
+document.querySelectorAll("[data-modulo]").forEach(el => (el.hidden = !mods[el.dataset.modulo]));
+$("#cartao-avisos").hidden = !(mods.remedios || mods.trabalho);
+iniciarPWA();
 folha.addEventListener("click", e => { if (e.target === folha) folha.close(); });
 
 /* ---------- Login ---------- */
@@ -81,14 +99,13 @@ aoMudarUsuario(user => {
   if (user) {
     $("#usuario-info").textContent = user.email || "";
     atualizarDia(user.displayName);
-    rotear();
-    iniciarAgenda(); iniciarHumor(); iniciarTrabalho();
-  } else { pararAgenda(); pararHumor(); pararTrabalho(); }
+    iniciarAgenda({ meds: mods.remedios }); iniciarPendencias(); rotear();
+  } else { pararAgenda(); pararHumor(); pararTrabalho(); pararPendencias(); iniciados.clear(); }
 });
 
 /* ---------- Service Worker ---------- */
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(observarSW));
 }
 
 carregarConfig();

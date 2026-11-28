@@ -9,7 +9,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const cache = new Map();                       // id -> item (para editar)
 let estado = { modo: "dia", ref: new Date() };
 let offHoje, offCal, offMeds, offLH, offLC, offMC, moodsCal = [], relogio, itensHoje = [], itensCal = [];
-let meds = [], logsHoje = [], logsCal = [], gancho = () => {};
+let meds = [], logsHoje = [], logsCal = [], gancho = () => {}, opcoes = { meds: true, humor: true };
 export const aoMudarMeds = f => (gancho = f);
 const compH = () => { const h = iso(new Date()); return [...itensHoje, ...ocorrencias(meds, h, h, logsHoje)]; };
 const compC = () => { const [a, b] = faixa(); return [...itensCal, ...ocorrencias(meds, a, b, logsCal)]; };
@@ -43,8 +43,8 @@ function faixa() {
 function assinarCal() {
   offCal?.(); const [a, b] = faixa();
   offCal = observar(a, b, x => { itensCal = x; guardar(x); renderCal(); });
-  offLC?.(); offLC = observarLogs(a, b, l => { logsCal = l; renderCal(); });
-  offMC?.(); offMC = observarMoods(a, b, l => { moodsCal = l; renderCal(); });
+  offLC?.(); offLC = !opcoes.meds ? null : observarLogs(a, b, l => { logsCal = l; renderCal(); });
+  offMC?.(); offMC = !opcoes.humor ? null : observarMoods(a, b, l => { moodsCal = l; renderCal(); });
   renderCal();
 }
 function rotuloCal() {
@@ -134,11 +134,12 @@ function cliqueLista(e) {
   }
 }
 
-export function iniciarAgenda() {
+export function iniciarAgenda(o = {}) {
+  opcoes = { meds: o.meds ?? true, humor: o.humor ?? true };
   const h = iso(new Date());
   offHoje = observar(h, h, x => { itensHoje = x; guardar(x); renderHoje(); });
-  offMeds = observarMeds(m => { meds = m; setMeds(m); renderHoje(); renderCal(); gancho(meds, logsHoje); });
-  offLH = observarLogs(h, h, l => { logsHoje = l; renderHoje(); gancho(meds, logsHoje); });
+  offMeds = !opcoes.meds ? null : observarMeds(m => { meds = m; setMeds(m); renderHoje(); renderCal(); gancho(meds, logsHoje); });
+  offLH = !opcoes.meds ? null : observarLogs(h, h, l => { logsHoje = l; renderHoje(); gancho(meds, logsHoje); });
   relogio = setInterval(renderHoje, 60000);
   estado = { modo: "dia", ref: new Date() }; assinarCal();
 }

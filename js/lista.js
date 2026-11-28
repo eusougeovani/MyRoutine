@@ -1,6 +1,7 @@
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CATS = { bloco: "Bloco de foco", reuniao: "Reunião", pausa: "Pausa", pendencia: "Pendência" };
 const rotuloItem = i => {
+  if (i.data === "0000-00-00") return "Para decidir quando";
   const h = i.hora ? (i.horaFim ? `${i.hora} – ${i.horaFim}` : i.hora) : "Durante o dia";
   return i.tipo === "trabalho" && CATS[i.cat] ? `${h} · ${CATS[i.cat]}` : h;
 };

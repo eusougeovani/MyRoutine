@@ -3,6 +3,7 @@
 //  • Web/PWA: avisos enquanto o app estiver aberto
 import { ocorrencias } from "./meds.js";
 import { iso, somarDias } from "./datas.js";
+import { prefs } from "./prefs.js";
 
 const DIAS = 7;
 const nativo = () => (window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.LocalNotifications : null);
@@ -49,7 +50,7 @@ export async function reagendar(meds, logsHoje) {
     timers.push(setTimeout(async () => {
       const reg = await navigator.serviceWorker.ready;
       reg.showNotification(g.cats.includes("remedio") ? "Hora do remédio" : "Lembrete", { body: g.nomes.join(", "), tag: "med-" + g.at.getTime(),
-        requireInteraction: true, vibrate: [200, 100, 200], icon: "icons/icon-192.png" });
+        requireInteraction: true, vibrate: prefs().vibrar ? [200, 100, 200] : [], icon: "icons/icon-192.png" });
     }, g.at.getTime() - Date.now()));
   }
   return { modo: "web", ativo: true };

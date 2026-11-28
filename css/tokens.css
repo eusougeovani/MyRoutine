@@ -1,22 +1,27 @@
-/* Tokens visuais — troque aqui para mudar o clima do app inteiro */
+/* Paleta 100% lavanda/roxo. Troque aqui para mudar o clima do app inteiro. */
 :root{
-  --bg:#F3F2F7; --superficie:#FFFFFF; --borda:#E3E1EC;
-  --tinta:#2B2A33; --tinta-suave:#6B6978;
-  --acento:#7C6BB0; --acento-sobre:#FFFFFF; --acento-fundo:#ECE8F7;
-  --alerta:#B5654A;
+  --bg:#F4EFFB; --superficie:#FBF8FF; --borda:#DCCFF2;
+  --tinta:#2F2057; --tinta-suave:#6B5A93;
+  --acento:#6A45B8; --acento-sobre:#F7F2FF; --acento-fundo:#E7DCF8;
+  --alerta:#7A2D86;
   --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px;
-  --r-p:10px; --r-m:16px; --r-g:24px;
-  --sombra:0 1px 2px rgba(43,42,51,.06), 0 6px 20px rgba(43,42,51,.06);
+  --r-p:12px; --r-m:18px; --r-g:26px;
+  --sombra:0 1px 2px rgba(72,40,140,.07), 0 10px 28px rgba(72,40,140,.10);
   --fonte:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;
   --t-corpo:1.0625rem; --t-pequeno:.875rem; --t-titulo:1.75rem;
   --toque:48px;
 }
+html[data-suave="1"]{--tinta:#4B3B78; --tinta-suave:#7D6EA6; --borda:#E4D9F5; --acento:#7B5BC4}
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#17161C; --superficie:#211F28; --borda:#2F2C3A;
-    --tinta:#ECEAF3; --tinta-suave:#A19EB2;
-    --acento:#B3A6E0; --acento-sobre:#1B1824; --acento-fundo:#2B2740;
-    --alerta:#E39A80;
-    --sombra:0 1px 2px rgba(0,0,0,.3);
+    --bg:#17112B; --superficie:#211838; --borda:#382C59;
+    --tinta:#EEE7FC; --tinta-suave:#B5A6DA;
+    --acento:#B497F2; --acento-sobre:#1A1030; --acento-fundo:#2E2250;
+    --alerta:#E2A6EC;
+    --sombra:0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.30);
   }
+  html[data-suave="1"]{--tinta:#D9CEF2; --tinta-suave:#A99BCB; --borda:#33284F; --acento:#A98BE6}
 }
+html[data-texto="g"]{font-size:112.5%}
+html[data-texto="gg"]{font-size:125%}
+html[data-calmo="1"] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}

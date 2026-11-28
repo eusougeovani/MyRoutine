@@ -59,7 +59,7 @@ function renderPer() {
 
   const por = {}; listaPer.forEach(x => (por[x.data] ||= []).push(x));
   const m = media(listaPer);
-  $("#humor-resumo").textContent = m == null ? "Nenhum registro neste período."
+  $("#humor-resumo").innerHTML = m == null ? "Nenhum registro neste período."
     : `Em média: ${emojiDe(m)} ${nivelDe(m).r} · ${listaPer.length} ${listaPer.length === 1 ? "registro" : "registros"}`;
 
   let g = "";
