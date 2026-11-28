@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Minha Rotina</title>
+<title>My Routine</title>
 <meta name="theme-color" content="#F3F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17161C" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 
 <section id="tela-login" class="login" hidden>
   <div class="login__box">
-    <h1 id="login-nome">Minha Rotina</h1>
+    <h1 id="login-nome">My Routine</h1>
     <p>Um lugar calmo para organizar o seu dia.</p>
     <button id="btn-entrar" class="btn btn--primario">Entrar com Google</button>
     <p id="login-erro" class="erro" role="alert" hidden></p>
@@ -32,13 +32,24 @@
   <main id="conteudo">
     <section data-view="hoje">
       <p id="saudacao" class="saudacao"></p>
-      <div class="vazio">
+      <div id="agora" class="agora"></div>
+      <div id="vazio-hoje" class="vazio">
         <p><strong>Seu dia ainda está livre.</strong></p>
-        <p>Remédios, tarefas e compromissos vão aparecer aqui, na ordem em que acontecem.</p>
+        <p>Toque no + para adicionar uma tarefa.</p>
       </div>
+      <div id="lista-hoje"></div>
     </section>
     <section data-view="calendario" hidden>
-      <div class="vazio"><p><strong>Calendário em preparação.</strong></p><p>Aqui você verá o dia, a semana e o mês.</p></div>
+      <div class="seg" role="group" aria-label="Visão do calendário">
+        <button data-modo="dia">Dia</button><button data-modo="semana">Semana</button><button data-modo="mes">Mês</button>
+      </div>
+      <div class="cal-nav">
+        <button class="btn btn--icone" id="cal-ant" aria-label="Anterior">‹</button>
+        <button class="cal-rotulo" id="cal-rotulo" aria-label="Voltar para hoje"></button>
+        <button class="btn btn--icone" id="cal-prox" aria-label="Próximo">›</button>
+      </div>
+      <button id="cal-hoje" class="btn btn--fantasma">Ir para hoje</button>
+      <div id="cal-corpo"></div>
     </section>
     <section data-view="humor" hidden>
       <div class="vazio"><p><strong>Como você está?</strong></p><p>O registro de humor chega na próxima etapa.</p></div>
@@ -61,13 +72,26 @@
 
   <dialog id="folha" class="folha">
     <h3>O que você quer adicionar?</h3>
-    <button class="btn" data-novo>Tarefa</button>
+    <button class="btn" id="novo-tarefa">Tarefa</button>
     <button class="btn" data-novo>Remédio</button>
     <button class="btn" data-novo>Humor</button>
     <button class="btn" data-novo>Trabalho</button>
     <p id="folha-aviso" class="muted" hidden>Isso chega nas próximas etapas.</p>
     <button class="btn btn--fantasma" id="btn-fechar">Fechar</button>
   </dialog>
+
+  <dialog class="folha" id="form-wrap"><form id="form-item" class="folha__form">
+    <h3 id="f-titulo-h">Nova tarefa</h3>
+    <label>O que precisa ser feito?<input name="titulo" required maxlength="120" autocomplete="off"></label>
+    <div class="linha">
+      <label>Dia<input type="date" name="data" required></label>
+      <label>Hora (opcional)<input type="time" name="hora"></label>
+    </div>
+    <label>Passos pequenos (um por linha, opcional)<textarea name="passos" rows="3"></textarea></label>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn btn--fantasma" type="button" id="f-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="f-excluir" hidden>Excluir</button>
+  </form></dialog>
 </div>
 
 <script type="module" src="js/app.js"></script>

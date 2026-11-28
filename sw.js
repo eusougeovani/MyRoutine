@@ -1,9 +1,10 @@
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE = `rotina-${CACHE_VERSION}`;
 const SHELL = [
   "./", "index.html", "config.json", "manifest.webmanifest",
   "css/tokens.css", "css/app.css",
   "js/app.js", "js/firebase.js", "js/firebase-config.js",
+  "js/agenda.js", "js/dados.js", "js/datas.js", "js/lista.js",
   "icons/icon-192.png", "icons/icon-512.png"
 ];
 

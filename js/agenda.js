@@ -1,0 +1,129 @@
+import { observar, criar, atualizar, remover } from "./dados.js";
+import { iso, deIso, somarDias, inicioSemana, fmt } from "./datas.js";
+import { listaHTML, ordenar } from "./lista.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const cache = new Map();                       // id -> item (para editar)
+let estado = { modo: "dia", ref: new Date() };
+let offHoje, offCal, itensHoje = [], itensCal = [];
+
+const guardar = a => a.forEach(i => cache.set(i.id, i));
+
+/* ---------- Hoje ---------- */
+function renderHoje() {
+  const o = ordenar(itensHoje), pend = o.filter(i => !i.feito);
+  const prox = pend[0];
+  $("#agora").innerHTML = !o.length ? "" : prox
+    ? `<p class="muted">Próximo</p><p class="agora__t">${prox.hora ? prox.hora + " · " : ""}${prox.titulo.replace(/</g, "&lt;")}</p>
+       <p class="muted">${o.length - pend.length} de ${o.length} feitas hoje</p>`
+    : `<p class="agora__t">Tudo certo por hoje.</p><p class="muted">${o.length} de ${o.length} feitas.</p>`;
+  $("#lista-hoje").innerHTML = listaHTML(o);
+  $("#vazio-hoje").hidden = o.length > 0;
+}
+
+/* ---------- Calendário ---------- */
+function faixa() {
+  const r = estado.ref;
+  if (estado.modo === "dia") return [iso(r), iso(r)];
+  if (estado.modo === "semana") { const i = inicioSemana(r); return [iso(i), iso(somarDias(i, 6))]; }
+  return [iso(new Date(r.getFullYear(), r.getMonth(), 1)), iso(new Date(r.getFullYear(), r.getMonth() + 1, 0))];
+}
+function assinarCal() {
+  offCal?.(); const [a, b] = faixa();
+  offCal = observar(a, b, x => { itensCal = x; guardar(x); renderCal(); });
+  renderCal();
+}
+function rotuloCal() {
+  const r = estado.ref;
+  if (estado.modo === "dia") return fmt(r, { weekday: "long", day: "numeric", month: "long" });
+  if (estado.modo === "mes") return fmt(r, { month: "long", year: "numeric" });
+  const i = inicioSemana(r); return `${fmt(i, { day: "numeric", month: "short" })} a ${fmt(somarDias(i, 6), { day: "numeric", month: "short" })}`;
+}
+function renderCal() {
+  $("#cal-rotulo").textContent = rotuloCal();
+  document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === estado.modo));
+  const alvo = $("#cal-corpo"), por = {};
+  itensCal.forEach(i => (por[i.data] ||= []).push(i));
+
+  if (estado.modo === "dia") {
+    alvo.innerHTML = (por[iso(estado.ref)]?.length ? listaHTML(por[iso(estado.ref)]) : `<div class="vazio"><p>Dia livre.</p></div>`);
+  } else if (estado.modo === "semana") {
+    const i0 = inicioSemana(estado.ref);
+    alvo.innerHTML = Array.from({ length: 7 }, (_, n) => {
+      const d = somarDias(i0, n), l = por[iso(d)] || [];
+      return `<section class="dia"><h4>${fmt(d, { weekday: "long", day: "numeric" })}</h4>${l.length ? listaHTML(l) : `<p class="muted">Livre</p>`}</section>`;
+    }).join("");
+  } else {
+    const r = estado.ref, prim = new Date(r.getFullYear(), r.getMonth(), 1), tot = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+    const hoje = iso(new Date());
+    let h = `<div class="mes">${["D", "S", "T", "Q", "Q", "S", "S"].map(x => `<span class="mes__cab" aria-hidden="true">${x}</span>`).join("")}`;
+    h += "<span></span>".repeat(prim.getDay());
+    for (let d = 1; d <= tot; d++) {
+      const k = iso(new Date(r.getFullYear(), r.getMonth(), d)), n = por[k]?.length || 0;
+      h += `<button class="mes__dia ${k === hoje ? "mes__dia--hoje" : ""}" data-dia="${k}" aria-label="${d}, ${n ? n + " itens" : "livre"}">${d}<i class="${n ? "ponto" : ""}"></i></button>`;
+    }
+    alvo.innerHTML = h + "</div>";
+  }
+}
+const passo = n => { const r = estado.ref;
+  estado.ref = estado.modo === "dia" ? somarDias(r, n) : estado.modo === "semana" ? somarDias(r, 7 * n) : new Date(r.getFullYear(), r.getMonth() + n, 1);
+  assinarCal(); };
+
+/* ---------- Formulário ---------- */
+const form = $("#form-item"), dlg = $("#form-wrap");
+let editando = null;
+export function novaTarefa(data = iso(new Date())) { abrir(null, data); }
+function abrir(item, data) {
+  editando = item; form.reset();
+  $("#f-titulo-h").textContent = item ? "Editar tarefa" : "Nova tarefa";
+  form.titulo.value = item?.titulo || "";
+  form.data.value = item?.data || data;
+  form.hora.value = item?.hora || "";
+  form.passos.value = (item?.passos || []).map(p => p.t).join("\n");
+  $("#f-excluir").hidden = !item;
+  dlg.showModal(); form.titulo.focus();
+}
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const titulo = form.titulo.value.trim(); if (!titulo) { form.titulo.focus(); return; }
+  const antigos = editando?.passos || [];
+  const passos = form.passos.value.split("\n").map(t => t.trim()).filter(Boolean)
+    .map(t => ({ t, f: antigos.find(p => p.t === t)?.f || false }));
+  const dados = { tipo: "tarefa", titulo, data: form.data.value, hora: form.hora.value || null, passos };
+  editando ? atualizar(editando.id, dados) : criar({ ...dados, feito: false });
+  dlg.close();
+});
+$("#f-cancelar").addEventListener("click", () => form.close());
+$("#f-excluir").addEventListener("click", () => {
+  if (editando && confirm("Excluir esta tarefa?")) { remover(editando.id); dlg.close(); }
+});
+
+/* ---------- Cliques nas listas (Hoje e Calendário) ---------- */
+function cliqueLista(e) {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const item = cache.get(b.closest(".item")?.dataset.id); if (!item) return;
+  if (b.dataset.act === "toggle") atualizar(item.id, { feito: !item.feito });
+  else if (b.dataset.act === "editar") abrir(item);
+  else if (b.dataset.act === "passo") {
+    const ps = item.passos.map((p, n) => n === +b.dataset.i ? { ...p, f: !p.f } : p);
+    atualizar(item.id, { passos: ps });
+  }
+}
+
+export function iniciarAgenda() {
+  const h = iso(new Date());
+  offHoje = observar(h, h, x => { itensHoje = x; guardar(x); renderHoje(); });
+  estado = { modo: "dia", ref: new Date() }; assinarCal();
+}
+export function pararAgenda() { offHoje?.(); offCal?.(); cache.clear(); itensHoje = itensCal = []; }
+
+$("#lista-hoje").addEventListener("click", cliqueLista);
+$("#cal-corpo").addEventListener("click", e => {
+  const d = e.target.closest("[data-dia]");
+  if (d) { estado = { modo: "dia", ref: deIso(d.dataset.dia) }; assinarCal(); return; }
+  cliqueLista(e);
+});
+document.querySelectorAll("[data-modo]").forEach(b => b.addEventListener("click", () => { estado.modo = b.dataset.modo; assinarCal(); }));
+$("#cal-ant").addEventListener("click", () => passo(-1));
+$("#cal-prox").addEventListener("click", () => passo(1));
+$("#cal-hoje").addEventListener("click", () => { estado.ref = new Date(); assinarCal(); });
