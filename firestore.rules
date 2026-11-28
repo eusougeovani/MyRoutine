@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// My Routine — regras do Firestore (versão completa)
+// Tudo fica dentro de users/{uid}/..., legível e gravável só pelo próprio dono.
+// Qualquer outra coleção é negada por padrão.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Funções auxiliares ----------
+    function dono(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function textoOk(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+    function dataOk(v) {            // "AAAA-MM-DD"
+      return v is string && v.size() == 10;
+    }
+    function horaOk(v) {            // "HH:MM"
+      return v is string && v.size() == 5;
+    }
+
+    // ---------- Tarefas (e, depois, trabalho/estudo) ----------
+    function itemValido(d) {
+      return d.keys().hasOnly(['tipo', 'titulo', 'data', 'hora', 'passos', 'feito', 'criadoEm'])
+        && d.keys().hasAll(['tipo', 'titulo', 'data', 'feito'])
+        && d.tipo in ['tarefa', 'trabalho', 'estudo']
+        && textoOk(d.titulo, 120)
+        && dataOk(d.data)
+        && d.feito is bool
+        && (!('hora' in d) || d.hora == null || horaOk(d.hora))
+        && (!('passos' in d) || (d.passos is list && d.passos.size() <= 30));
+    }
+
+    // ---------- Remédios (regra de recorrência) ----------
+    function medValido(d) {
+      return d.keys().hasOnly(['nome', 'dose', 'horarios', 'dias', 'inicio', 'fim', 'ativo', 'criadoEm'])
+        && d.keys().hasAll(['nome', 'horarios', 'inicio'])
+        && textoOk(d.nome, 80)
+        && (!('dose' in d) || (d.dose is string && d.dose.size() <= 60))
+        && d.horarios is list && d.horarios.size() > 0 && d.horarios.size() <= 12
+        && (!('dias' in d) || (d.dias is list && d.dias.size() <= 7))
+        && dataOk(d.inicio)
+        && (!('fim' in d) || d.fim == null || dataOk(d.fim))
+        && (!('ativo' in d) || d.ativo is bool);
+    }
+
+    // ---------- Registro de "tomei" ----------
+    function logValido(d) {
+      return d.keys().hasOnly(['medId', 'data', 'hora', 'em'])
+        && d.keys().hasAll(['medId', 'data', 'hora'])
+        && textoOk(d.medId, 40)
+        && dataOk(d.data)
+        && horaOk(d.hora);
+    }
+
+    match /users/{uid}/items/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && itemValido(request.resource.data);
+    }
+
+    match /users/{uid}/meds/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && medValido(request.resource.data);
+    }
+
+    match /users/{uid}/medlogs/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && logValido(request.resource.data);
+    }
+  }
+}
