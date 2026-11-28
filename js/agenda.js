@@ -1,23 +1,34 @@
-import { observar, criar, atualizar, remover } from "./dados.js";
+import { observar, criar, atualizar, remover, observarMeds, observarLogs, marcarTomado } from "./dados.js";
+import { ocorrencias } from "./meds.js";
+import { setMeds, abrirMed } from "./meds-ui.js";
 import { iso, deIso, somarDias, inicioSemana, fmt } from "./datas.js";
-import { listaHTML, ordenar } from "./lista.js";
+import { listaHTML, ordenar, itemHTML } from "./lista.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const cache = new Map();                       // id -> item (para editar)
 let estado = { modo: "dia", ref: new Date() };
-let offHoje, offCal, itensHoje = [], itensCal = [];
+let offHoje, offCal, offMeds, offLH, offLC, relogio, itensHoje = [], itensCal = [];
+let meds = [], logsHoje = [], logsCal = [], gancho = () => {};
+export const aoMudarMeds = f => (gancho = f);
+const compH = () => { const h = iso(new Date()); return [...itensHoje, ...ocorrencias(meds, h, h, logsHoje)]; };
+const compC = () => { const [a, b] = faixa(); return [...itensCal, ...ocorrencias(meds, a, b, logsCal)]; };
 
 const guardar = a => a.forEach(i => cache.set(i.id, i));
 
 /* ---------- Hoje ---------- */
 function renderHoje() {
-  const o = ordenar(itensHoje), pend = o.filter(i => !i.feito);
+  const todos = compH(); guardar(todos);
+  const o = ordenar(todos), pend = o.filter(i => !i.feito);
+  const ag = new Date(), hm = `${String(ag.getHours()).padStart(2, "0")}:${String(ag.getMinutes()).padStart(2, "0")}`;
+  const atras = o.filter(i => i.tipo === "remedio" && !i.feito && i.hora <= hm);
+  $("#pendentes").innerHTML = atras.length
+    ? `<p class="pend__t">Remédios para tomar agora</p><ul class="itens">${atras.map(itemHTML).join("")}</ul>` : "";
   const prox = pend[0];
   $("#agora").innerHTML = !o.length ? "" : prox
     ? `<p class="muted">Próximo</p><p class="agora__t">${prox.hora ? prox.hora + " · " : ""}${prox.titulo.replace(/</g, "&lt;")}</p>
        <p class="muted">${o.length - pend.length} de ${o.length} feitas hoje</p>`
     : `<p class="agora__t">Tudo certo por hoje.</p><p class="muted">${o.length} de ${o.length} feitas.</p>`;
-  $("#lista-hoje").innerHTML = listaHTML(o);
+  $("#lista-hoje").innerHTML = listaHTML(o.filter(i => !atras.includes(i)));
   $("#vazio-hoje").hidden = o.length > 0;
 }
 
@@ -31,6 +42,7 @@ function faixa() {
 function assinarCal() {
   offCal?.(); const [a, b] = faixa();
   offCal = observar(a, b, x => { itensCal = x; guardar(x); renderCal(); });
+  offLC?.(); offLC = observarLogs(a, b, l => { logsCal = l; renderCal(); });
   renderCal();
 }
 function rotuloCal() {
@@ -42,8 +54,8 @@ function rotuloCal() {
 function renderCal() {
   $("#cal-rotulo").textContent = rotuloCal();
   document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === estado.modo));
-  const alvo = $("#cal-corpo"), por = {};
-  itensCal.forEach(i => (por[i.data] ||= []).push(i));
+  const alvo = $("#cal-corpo"), por = {}, todosC = compC(); guardar(todosC);
+  todosC.forEach(i => (por[i.data] ||= []).push(i));
 
   if (estado.modo === "dia") {
     alvo.innerHTML = (por[iso(estado.ref)]?.length ? listaHTML(por[iso(estado.ref)]) : `<div class="vazio"><p>Dia livre.</p></div>`);
@@ -102,6 +114,11 @@ $("#f-excluir").addEventListener("click", () => {
 function cliqueLista(e) {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const item = cache.get(b.closest(".item")?.dataset.id); if (!item) return;
+  if (item.tipo === "remedio") {
+    if (b.dataset.act === "toggle") marcarTomado(item.medId, item.data, item.hora, !item.feito);
+    else if (b.dataset.act === "editar") abrirMed(item.medId);
+    return;
+  }
   if (b.dataset.act === "toggle") atualizar(item.id, { feito: !item.feito });
   else if (b.dataset.act === "editar") abrir(item);
   else if (b.dataset.act === "passo") {
@@ -113,11 +130,18 @@ function cliqueLista(e) {
 export function iniciarAgenda() {
   const h = iso(new Date());
   offHoje = observar(h, h, x => { itensHoje = x; guardar(x); renderHoje(); });
+  offMeds = observarMeds(m => { meds = m; setMeds(m); renderHoje(); renderCal(); gancho(meds, logsHoje); });
+  offLH = observarLogs(h, h, l => { logsHoje = l; renderHoje(); gancho(meds, logsHoje); });
+  relogio = setInterval(renderHoje, 60000);
   estado = { modo: "dia", ref: new Date() }; assinarCal();
 }
-export function pararAgenda() { offHoje?.(); offCal?.(); cache.clear(); itensHoje = itensCal = []; }
+export function pararAgenda() {
+  [offHoje, offCal, offMeds, offLH, offLC].forEach(f => f?.()); clearInterval(relogio);
+  cache.clear(); itensHoje = itensCal = []; meds = logsHoje = logsCal = [];
+}
 
 $("#lista-hoje").addEventListener("click", cliqueLista);
+$("#pendentes").addEventListener("click", cliqueLista);
 $("#cal-corpo").addEventListener("click", e => {
   const d = e.target.closest("[data-dia]");
   if (d) { estado = { modo: "dia", ref: deIso(d.dataset.dia) }; assinarCal(); return; }

@@ -1,5 +1,7 @@
 import { entrarComGoogle, sair, aoMudarUsuario } from "./firebase.js";
-import { iniciarAgenda, pararAgenda, novaTarefa } from "./agenda.js";
+import { iniciarAgenda, pararAgenda, novaTarefa, aoMudarMeds } from "./agenda.js";
+import { abrirLista } from "./meds-ui.js";
+import { reagendar, ativarAvisos, textoStatus } from "./scheduler.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -51,6 +53,20 @@ $("#btn-entrar").addEventListener("click", async () => {
   }
 });
 $("#btn-sair").addEventListener("click", () => sair());
+
+/* ---------- Remédios e avisos ---------- */
+let ultimo = [[], []];
+async function atualizarAvisos() {
+  try { $("#avisos-status").textContent = textoStatus(await reagendar(...ultimo)); } catch (e) { console.error(e); }
+}
+aoMudarMeds((m, l) => { ultimo = [m, l]; atualizarAvisos(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizarAvisos(); });
+$("#btn-meds").addEventListener("click", abrirLista);
+$("#btn-avisos").addEventListener("click", async () => {
+  const r = await ativarAvisos();
+  if (r !== "ok") $("#avisos-status").textContent = "Não foi possível ativar. Libere as notificações nas configurações do aparelho.";
+  else atualizarAvisos();
+});
 
 aoMudarUsuario(user => {
   $("#tela-login").hidden = !!user;

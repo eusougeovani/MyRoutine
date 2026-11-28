@@ -1,4 +1,4 @@
-import { collection, doc, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp }
+import { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { auth, db } from "./firebase.js";
 
@@ -13,3 +13,16 @@ export function observar(ini, fim, cb) {
 export const criar = i => addDoc(col(), { ...i, criadoEm: serverTimestamp() });
 export const atualizar = (id, p) => updateDoc(doc(col(), id), p);
 export const remover = id => deleteDoc(doc(col(), id));
+
+// Remédios: users/{uid}/meds (regras) e users/{uid}/medlogs (um doc por "tomei")
+const colM = () => collection(db, "users", auth.currentUser.uid, "meds");
+const colL = () => collection(db, "users", auth.currentUser.uid, "medlogs");
+export const observarMeds = cb => onSnapshot(colM(), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))));
+export const observarLogs = (ini, fim, cb) =>
+  onSnapshot(query(colL(), where("data", ">=", ini), where("data", "<=", fim)), s => cb(s.docs.map(d => d.data())));
+export const salvarMed = (id, m) => id ? updateDoc(doc(colM(), id), m) : addDoc(colM(), { ...m, criadoEm: serverTimestamp() });
+export const removerMed = id => deleteDoc(doc(colM(), id));
+export const marcarTomado = (medId, data, hora, tomado) => {
+  const r = doc(colL(), `${medId}_${data}_${hora.replace(":", "")}`);
+  return tomado ? setDoc(r, { medId, data, hora, em: serverTimestamp() }) : deleteDoc(r);
+};

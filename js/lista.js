@@ -1,4 +1,4 @@
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const ordenar = a => [...a].sort((x, y) => (x.hora || "").localeCompare(y.hora || "") || (x.titulo || "").localeCompare(y.titulo || ""));
 
 export function itemHTML(i) {
@@ -6,10 +6,10 @@ export function itemHTML(i) {
   const passos = ps.length ? `<ul class="passos">${ps.map((p, n) => `
     <li><button class="check check--p" data-act="passo" data-i="${n}" aria-pressed="${!!p.f}" aria-label="${esc(p.t)}"></button>
     <span class="${p.f ? "riscado" : ""}">${esc(p.t)}</span></li>`).join("")}</ul>` : "";
-  return `<li class="item ${i.feito ? "item--feito" : ""}" data-id="${i.id}">
-    <button class="check" data-act="toggle" aria-pressed="${!!i.feito}" aria-label="${i.feito ? "Desmarcar" : "Concluir"}: ${esc(i.titulo)}"></button>
+  return `<li class="item item--${i.tipo || "tarefa"} ${i.feito ? "item--feito" : ""}" data-id="${i.id}">
+    <button class="check" data-act="toggle" aria-pressed="${!!i.feito}" aria-label="${i.feito ? "Desmarcar" : i.tipo === "remedio" ? "Marcar como tomado" : "Concluir"}: ${esc(i.titulo)}"></button>
     <div class="item__corpo"><button class="item__texto" data-act="editar">
-      <span class="muted">${i.hora || "Durante o dia"}</span><strong>${esc(i.titulo)}</strong>
+      <span class="muted">${i.hora || "Durante o dia"}</span><strong>${esc(i.titulo)}</strong>${i.sub ? `<span class="muted">${esc(i.sub)}</span>` : ""}
       ${ps.length ? `<span class="muted">${feitos} de ${ps.length} passos</span>` : ""}</button>${passos}</div></li>`;
 }
 export const listaHTML = a => a.length ? `<ul class="itens">${ordenar(a).map(itemHTML).join("")}</ul>` : "";

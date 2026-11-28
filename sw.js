@@ -1,10 +1,10 @@
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE = `rotina-${CACHE_VERSION}`;
 const SHELL = [
   "./", "index.html", "config.json", "manifest.webmanifest",
   "css/tokens.css", "css/app.css",
   "js/app.js", "js/firebase.js", "js/firebase-config.js",
-  "js/agenda.js", "js/dados.js", "js/datas.js", "js/lista.js",
+  "js/agenda.js", "js/meds.js", "js/meds-ui.js", "js/scheduler.js", "js/dados.js", "js/datas.js", "js/lista.js",
   "icons/icon-192.png", "icons/icon-512.png"
 ];
 
@@ -39,4 +39,10 @@ self.addEventListener("fetch", e => {
       return hit || rede;
     })
   );
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then(l => (l.length ? l[0].focus() : clients.openWindow("./#hoje"))));
 });

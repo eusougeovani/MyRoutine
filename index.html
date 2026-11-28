@@ -32,6 +32,7 @@
   <main id="conteudo">
     <section data-view="hoje">
       <p id="saudacao" class="saudacao"></p>
+      <div id="pendentes" class="pendentes"></div>
       <div id="agora" class="agora"></div>
       <div id="vazio-hoje" class="vazio">
         <p><strong>Seu dia ainda está livre.</strong></p>
@@ -57,7 +58,10 @@
     <section data-view="mais" hidden>
       <div class="lista">
         <p id="usuario-info" class="muted"></p>
-        <button id="btn-sair" class="btn">Sair da conta</button>
+        <button id="btn-meds" class="btn">Meus remédios</button>
+        <div class="vazio"><p><strong>Avisos de remédio</strong></p><p id="avisos-status" class="muted"></p>
+          <button id="btn-avisos" class="btn">Ativar avisos neste aparelho</button></div>
+        <button id="btn-sair" class="btn btn--fantasma">Sair da conta</button>
       </div>
     </section>
   </main>
@@ -91,6 +95,28 @@
     <button class="btn btn--primario" type="submit">Salvar</button>
     <button class="btn btn--fantasma" type="button" id="f-cancelar">Cancelar</button>
     <button class="btn btn--perigo" type="button" id="f-excluir" hidden>Excluir</button>
+  </form></dialog>
+
+  <dialog id="meds-dlg" class="folha">
+    <h3>Meus remédios</h3>
+    <p class="muted">O My Routine ajuda a lembrar, mas não substitui a orientação de quem acompanha o seu tratamento.</p>
+    <div id="meds-lista" class="itens"></div>
+    <button class="btn btn--primario" id="meds-novo">Adicionar remédio</button>
+    <button class="btn btn--fantasma" id="meds-fechar">Fechar</button>
+  </dialog>
+
+  <dialog id="med-wrap" class="folha"><form id="med-form" class="folha__form">
+    <h3 id="med-h">Novo remédio</h3>
+    <label>Nome<input name="nome" required maxlength="80" autocomplete="off"></label>
+    <label>Dose (opcional)<input name="dose" maxlength="60" placeholder="ex.: 1 comprimido" autocomplete="off"></label>
+    <label>Horários (separe por vírgula)<input name="horarios" placeholder="08:00, 20:00" inputmode="numeric" autocomplete="off"></label>
+    <fieldset class="dias"><legend>Dias da semana</legend><div id="med-dias" class="chips"></div></fieldset>
+    <div class="linha"><label>Começa em<input type="date" name="inicio" required></label><label>Termina em (opcional)<input type="date" name="fim"></label></div>
+    <label class="chk"><input type="checkbox" name="ativo" checked> Lembrar deste remédio</label>
+    <p id="med-erro" class="erro" role="alert" hidden></p>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn btn--fantasma" type="button" id="med-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="med-excluir" hidden>Excluir</button>
   </form></dialog>
 </div>
 
