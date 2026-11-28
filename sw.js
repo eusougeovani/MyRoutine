@@ -1,10 +1,10 @@
-const CACHE_VERSION = "v6";
+const CACHE_VERSION = "v7";
 const CACHE = `rotina-${CACHE_VERSION}`;
 const SHELL = [
   "./", "index.html", "config.json", "manifest.webmanifest",
   "css/tokens.css", "css/app.css",
   "js/app.js", "js/firebase.js", "js/firebase-config.js",
-  "js/agenda.js", "js/meds.js", "js/prefs.js", "js/config-ui.js", "js/pendencias.js", "js/pwa.js", "js/trabalho.js", "js/humor.js", "js/humor-base.js", "js/meds-ui.js", "js/scheduler.js", "js/dados.js", "js/datas.js", "js/lista.js",
+  "js/agenda.js", "js/meds.js", "js/foco.js", "js/constancia.js", "js/prefs.js", "js/config-ui.js", "js/pendencias.js", "js/pwa.js", "js/trabalho.js", "js/humor.js", "js/humor-base.js", "js/meds-ui.js", "js/scheduler.js", "js/dados.js", "js/datas.js", "js/lista.js",
   "icons/icon-192.png", "icons/icon-512.png"
 ];
 

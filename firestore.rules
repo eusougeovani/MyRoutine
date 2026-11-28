@@ -22,7 +22,7 @@ service cloud.firestore {
 
     // ---------- Tarefas (e, depois, trabalho/estudo) ----------
     function itemValido(d) {
-      return d.keys().hasOnly(['tipo', 'titulo', 'data', 'hora', 'horaFim', 'cat', 'passos', 'feito', 'criadoEm'])
+      return d.keys().hasOnly(['tipo', 'titulo', 'data', 'hora', 'horaFim', 'cat', 'passos', 'feito', 'min', 'humor', 'nota', 'criadoEm'])
         && d.keys().hasAll(['tipo', 'titulo', 'data', 'feito'])
         && d.tipo in ['tarefa', 'trabalho', 'estudo']
         && textoOk(d.titulo, 120)
@@ -31,6 +31,9 @@ service cloud.firestore {
         && (!('hora' in d) || d.hora == null || horaOk(d.hora))
         && (!('horaFim' in d) || d.horaFim == null || horaOk(d.horaFim))
         && (!('cat' in d) || d.cat in ['bloco', 'reuniao', 'pausa', 'pendencia'])
+        && (!('min' in d) || (d.min is int && d.min >= 1 && d.min <= 1440))
+        && (!('humor' in d) || (d.humor is int && d.humor >= 1 && d.humor <= 5))
+        && (!('nota' in d) || (d.nota is string && d.nota.size() <= 300))
         && (!('passos' in d) || (d.passos is list && d.passos.size() <= 30));
     }
 

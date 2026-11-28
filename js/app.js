@@ -5,6 +5,7 @@ import { iniciarTrabalho, pararTrabalho } from "./trabalho.js";
 import { prefs, aplicar } from "./prefs.js";
 import { abrirConfig } from "./config-ui.js";
 import { iniciarPendencias, pararPendencias } from "./pendencias.js";
+import { iniciarFoco, pararFoco } from "./foco.js";
 import { iniciarPWA, observarSW } from "./pwa.js";
 import { iniciarHumor, pararHumor } from "./humor.js";
 import { reagendar, ativarAvisos, textoStatus } from "./scheduler.js";
@@ -15,7 +16,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 aplicar();
 const mods = prefs().mods, iniciados = new Set();
 let config = { appName: "My Routine" };
-const TITULOS = { hoje: "Hoje", calendario: "Calendário", humor: "Humor", mais: "Mais", trabalho: "Trabalho" };
+const TITULOS = { hoje: "Hoje", calendario: "Calendário", humor: "Humor", mais: "Mais", trabalho: "Trabalho", foco: "Foco" };
 
 async function carregarConfig() {
   try { config = { ...config, ...(await (await fetch("config.json")).json()) }; } catch {}
@@ -28,15 +29,17 @@ async function carregarConfig() {
 function sob(view) {
   if (view === "humor" && !iniciados.has(view)) { iniciados.add(view); iniciarHumor(); }
   if (view === "trabalho" && !iniciados.has(view)) { iniciados.add(view); iniciarTrabalho(); }
+  if (view === "foco" && !iniciados.has(view)) { iniciados.add(view); iniciarFoco(); }
 }
 function rotear() {
   if (location.hash === "#nova") { location.hash = "#hoje"; novaTarefa(); return; }   // atalho do ícone
   let view = TITULOS[location.hash.slice(1)] ? location.hash.slice(1) : "hoje";
   if (view === "trabalho" && !mods.trabalho) view = "hoje";
+  if (view === "foco" && !mods.foco) view = "hoje";
   sob(view);
   $$("[data-view]").forEach(s => (s.hidden = s.dataset.view !== view));
   $$("[data-nav]").forEach(a =>
-    a.dataset.nav === (view === "trabalho" ? "mais" : view) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    a.dataset.nav === (["trabalho", "foco"].includes(view) ? "mais" : view) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $("#titulo-tela").textContent = TITULOS[view];
   $("#conteudo").scrollTo?.(0, 0); window.scrollTo(0, 0);
 }
@@ -62,6 +65,8 @@ $("#novo-humor").addEventListener("click", () => {
 $("#novo-trabalho").addEventListener("click", () => { folha.close(); novaTarefa(undefined, "bloco"); });
 $("#btn-trabalho").addEventListener("click", () => (location.hash = "#trabalho"));
 $("#btn-config").addEventListener("click", abrirConfig);
+$("#btn-foco").addEventListener("click", () => (location.hash = "#foco"));
+$("#novo-foco").addEventListener("click", () => { folha.close(); location.hash = "#foco"; });
 document.querySelectorAll("[data-modulo]").forEach(el => (el.hidden = !mods[el.dataset.modulo]));
 $("#cartao-avisos").hidden = !(mods.remedios || mods.trabalho);
 iniciarPWA();
@@ -100,7 +105,7 @@ aoMudarUsuario(user => {
     $("#usuario-info").textContent = user.email || "";
     atualizarDia(user.displayName);
     iniciarAgenda({ meds: mods.remedios }); iniciarPendencias(); rotear();
-  } else { pararAgenda(); pararHumor(); pararTrabalho(); pararPendencias(); iniciados.clear(); }
+  } else { pararAgenda(); pararHumor(); pararTrabalho(); pararFoco(); pararPendencias(); iniciados.clear(); }
 });
 
 /* ---------- Service Worker ---------- */

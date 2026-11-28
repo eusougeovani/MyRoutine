@@ -196,3 +196,28 @@ body{background:var(--bg) radial-gradient(120% 60% at 50% -10%,var(--acento-fund
   .check:active::before{transform:scale(.88)}
   .barra__novo{transition:transform .15s}.barra__novo:active{transform:scale(.94)}
 }
+
+/* ---------- Etapa 7: foco ---------- */
+.timer{display:grid;justify-items:center;gap:var(--e4);background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-g);padding:var(--e5);box-shadow:var(--sombra)}
+.timer__modo{margin:0;font-weight:700;color:var(--acento);text-transform:uppercase;letter-spacing:.12em;font-size:var(--t-pequeno)}
+.timer__anel{position:relative;width:min(260px,72vw);aspect-ratio:1}
+.timer__anel svg{width:100%;height:100%;fill:none;stroke-width:9;stroke-linecap:round}
+.anel__fundo{stroke:var(--acento-fundo)}.anel__prog{stroke:var(--acento)}
+.timer__tempo{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer .seg{width:100%}
+.timer__acoes{display:grid;grid-template-columns:2fr 1fr;gap:var(--e3);width:100%}
+.timer details{width:100%;box-shadow:none;margin:0}
+.entrada label{display:grid;gap:var(--e1);font-size:var(--t-pequeno);color:var(--tinta-suave)}
+.entrada input[type=number]{font:inherit;color:var(--tinta);background:var(--bg);border:1px solid var(--borda);border-radius:var(--r-p);padding:0 var(--e3);min-height:var(--toque);width:100%}
+.entrada .linha{padding-bottom:var(--e4)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2);margin-bottom:var(--e3)}
+.kpi{display:grid;justify-items:center;text-align:center;padding:var(--e3) var(--e1);background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-m)}
+.kpi strong{font-size:1.5rem;color:var(--acento);line-height:1.2}.kpi span{font-size:.75rem;color:var(--tinta-suave)}
+.prog{height:10px;border-radius:99px;background:var(--acento-fundo);overflow:hidden;margin-bottom:var(--e2)}
+.prog i{display:block;height:100%;background:var(--acento);border-radius:99px}
+.barras--sm{height:130px}
+.item--estudo{border-left:4px solid var(--acento)}
+.item--estudo.item--feito{opacity:1}
+.item--estudo.item--feito strong{text-decoration:none;color:var(--tinta)}
+.check:disabled{cursor:default;opacity:.9}
+.foco-fim{text-align:center}.foco-fim h3{font-size:1.5rem}

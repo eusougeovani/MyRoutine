@@ -99,12 +99,30 @@
         <button id="cuidado-sug-btn" class="btn">Usar sugestão</button></div>
       <button id="cuidado-novo" class="btn btn--fantasma">Adicionar lembrete</button>
     </section>
+    <section data-view="foco" hidden>
+      <div class="timer">
+        <p id="foco-modo" class="timer__modo">Foco</p>
+        <div class="timer__anel">
+          <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="anel__fundo" cx="100" cy="100" r="88"/><circle id="foco-anel" class="anel__prog" cx="100" cy="100" r="88" transform="rotate(-90 100 100)"/></svg>
+          <div id="foco-tempo" class="timer__tempo" role="timer">25:00</div>
+        </div>
+        <div class="seg" role="group" aria-label="Duração do foco e da pausa"><button data-preset="25">25 · 5</button><button data-preset="50">50 · 10</button><button data-preset="90">90 · 20</button></div>
+        <div class="timer__acoes"><button id="foco-iniciar" class="btn btn--primario">Iniciar</button><button id="foco-zerar" class="btn">Zerar</button></div>
+        <p id="foco-aviso" class="muted" role="status" hidden>Pausei porque você saiu da tela. Continue quando voltar.</p>
+        <details class="entrada"><summary>Personalizar tempos</summary>
+          <div class="linha"><label>Foco (min)<input type="number" id="foco-min" min="1" max="180"></label><label>Pausa (min)<input type="number" id="foco-min-p" min="1" max="60"></label></div></details>
+      </div>
+      <h3 class="sec">Constância</h3><div id="foco-const"></div>
+      <h3 class="sec">Hoje</h3><div id="foco-lista"></div>
+      <button class="btn" id="foco-manual">Registrar uma sessão</button>
+    </section>
     <section data-view="mais" hidden>
       <div class="lista">
         <p id="usuario-info" class="muted"></p>
         <div class="atalhos">
           <button class="atalho" id="btn-trabalho" data-modulo="trabalho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Trabalho</button>
           <button class="atalho" id="btn-meds" data-modulo="remedios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.2 14.8l5.6-5.6"/></svg>Remédios</button>
+          <button class="atalho" id="btn-foco" data-modulo="foco"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>Foco</button>
           <button class="atalho" id="btn-config"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Configurações</button>
         </div>
         <div id="cartao-avisos" class="vazio" hidden><p><strong>Avisos</strong></p><p id="avisos-status" class="muted"></p>
@@ -128,6 +146,7 @@
     <button class="btn" id="novo-remedio" data-modulo="remedios">Remédio</button>
     <button class="btn" id="novo-humor">Humor</button>
     <button class="btn" id="novo-trabalho" data-modulo="trabalho">Trabalho</button>
+    <button class="btn" id="novo-foco" data-modulo="foco">Foco</button>
     <button class="btn btn--fantasma" id="btn-fechar">Fechar</button>
   </dialog>
 
@@ -172,15 +191,38 @@
     <button class="btn btn--fantasma" type="button" id="med-cancelar">Cancelar</button>
     <button class="btn btn--perigo" type="button" id="med-excluir" hidden>Excluir</button>
   </form></dialog>
+  <dialog id="sessao-dlg" class="folha"><form id="sessao-form" class="folha__form">
+    <h3 id="sessao-h">Como foi?</h3>
+    <div class="linha"><label>Minutos<input type="number" name="min" min="1" max="1440" required></label>
+      <label>Assunto (opcional)<input name="materia" list="materias" maxlength="60" autocomplete="off"></label></div>
+    <datalist id="materias"></datalist>
+    <div class="linha"><label>Dia<input type="date" name="data" required></label><label>Hora<input type="time" name="hora"></label></div>
+    <fieldset class="dias"><legend>Como você se sentiu? (opcional)</legend><div id="sessao-niveis" class="niveis"></div></fieldset>
+    <label>Observação (opcional)<textarea name="nota" rows="2" maxlength="300"></textarea></label>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn btn--fantasma" type="button" id="sessao-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="sessao-excluir" hidden>Excluir</button>
+  </form></dialog>
+
+  <dialog id="foco-fim" class="folha foco-fim">
+    <h3 id="foco-fim-t"></h3><p id="foco-fim-p" class="muted"></p>
+    <div id="foco-fim-acoes" class="folha__form"></div>
+  </dialog>
+
   <dialog id="config-dlg" class="folha">
     <h3>Configurações</h3>
     <section class="cfg"><h4>Módulos</h4>
       <label class="chk"><input type="checkbox" data-mod="remedios"> Remédios e avisos</label>
-      <label class="chk"><input type="checkbox" data-mod="trabalho"> Trabalho</label></section>
+      <label class="chk"><input type="checkbox" data-mod="trabalho"> Trabalho</label>
+      <label class="chk"><input type="checkbox" data-mod="foco"> Foco e estudo</label></section>
     <section class="cfg"><h4>Aparência</h4>
       <div class="seg" role="group" aria-label="Tamanho do texto"><button data-texto="m">Normal</button><button data-texto="g">Grande</button><button data-texto="gg">Maior</button></div>
       <label class="chk"><input type="checkbox" id="cfg-suave"> Cores mais suaves</label>
       <label class="chk"><input type="checkbox" id="cfg-calmo"> Reduzir animações</label></section>
+    <section class="cfg"><h4>Foco</h4>
+      <label>Meta da semana (minutos)<input type="number" id="cfg-meta" min="30" max="3000" step="30"></label>
+      <label class="chk"><input type="checkbox" id="cfg-guarda"> Pausar se eu sair da tela</label>
+      <label class="chk"><input type="checkbox" id="cfg-tela"> Manter a tela ligada durante o foco</label></section>
     <section class="cfg"><h4>Avisos</h4><label class="chk"><input type="checkbox" id="cfg-vibrar"> Vibrar nos avisos</label></section>
     <section class="cfg"><h4>Meus dados</h4>
       <button class="btn" id="cfg-exportar">Baixar meus dados</button>

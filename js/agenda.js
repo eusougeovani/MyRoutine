@@ -2,6 +2,7 @@ import { observar, criar, atualizar, remover, deleteField, observarMeds, observa
 import { humorPorDia } from "./humor-base.js";
 import { ocorrencias } from "./meds.js";
 import { setMeds, abrirMed } from "./meds-ui.js";
+import { abrirSessao } from "./foco.js";
 import { iso, deIso, somarDias, inicioSemana, fmt } from "./datas.js";
 import { listaHTML, ordenar, itemHTML } from "./lista.js";
 
@@ -19,7 +20,7 @@ const guardar = a => a.forEach(i => cache.set(i.id, i));
 /* ---------- Hoje ---------- */
 function renderHoje() {
   const todos = compH(); guardar(todos);
-  const o = ordenar(todos), pend = o.filter(i => !i.feito);
+  const oAll = ordenar(todos), o = oAll.filter(i => i.tipo !== "estudo"), pend = o.filter(i => !i.feito);
   const ag = new Date(), hm = `${String(ag.getHours()).padStart(2, "0")}:${String(ag.getMinutes()).padStart(2, "0")}`;
   const atras = o.filter(i => i.tipo === "remedio" && !i.feito && i.hora <= hm);
   $("#pendentes").innerHTML = atras.length
@@ -29,7 +30,7 @@ function renderHoje() {
     ? `<p class="muted">Próximo</p><p class="agora__t">${prox.hora ? prox.hora + " · " : ""}${prox.titulo.replace(/</g, "&lt;")}</p>
        <p class="muted">${o.length - pend.length} de ${o.length} feitas hoje</p>`
     : `<p class="agora__t">Tudo certo por hoje.</p><p class="muted">${o.length} de ${o.length} feitas.</p>`;
-  $("#lista-hoje").innerHTML = listaHTML(o.filter(i => !atras.includes(i)));
+  $("#lista-hoje").innerHTML = listaHTML(oAll.filter(i => !atras.includes(i)));
   $("#vazio-hoje").hidden = o.length > 0;
 }
 
@@ -121,6 +122,7 @@ $("#f-excluir").addEventListener("click", () => {
 function cliqueLista(e) {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const item = cache.get(b.closest(".item")?.dataset.id); if (!item) return;
+  if (item.tipo === "estudo") { if (b.dataset.act === "editar") abrirSessao(item); return; }
   if (item.tipo === "remedio") {
     if (b.dataset.act === "toggle") marcarTomado(item.medId, item.data, item.hora, !item.feito);
     else if (b.dataset.act === "editar") abrirMed(item.medId);

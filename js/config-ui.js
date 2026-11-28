@@ -8,6 +8,7 @@ function pintar() {
   const p = prefs();
   document.querySelectorAll("[data-mod]").forEach(c => (c.checked = !!p.mods[c.dataset.mod]));
   document.querySelectorAll("[data-texto]").forEach(b => b.setAttribute("aria-pressed", b.dataset.texto === p.texto));
+  $("#cfg-meta").value = p.metaSemana; $("#cfg-guarda").checked = p.guarda; $("#cfg-tela").checked = p.tela;
   $("#cfg-suave").checked = p.suave; $("#cfg-calmo").checked = p.calmo; $("#cfg-vibrar").checked = p.vibrar;
 }
 export function abrirConfig() { pintar(); msg(""); dlg.showModal(); }
@@ -15,6 +16,9 @@ export function abrirConfig() { pintar(); msg(""); dlg.showModal(); }
 dlg.addEventListener("change", e => {
   const t = e.target, p = prefs();
   if (t.dataset.mod) { p.mods[t.dataset.mod] = t.checked; salvar(p); msg("Aplicando…"); setTimeout(() => location.reload(), 250); return; }
+  if (t.id === "cfg-meta") p.metaSemana = Math.min(3000, Math.max(30, +t.value || 150));
+  if (t.id === "cfg-guarda") p.guarda = t.checked;
+  if (t.id === "cfg-tela") p.tela = t.checked;
   if (t.id === "cfg-suave") p.suave = t.checked;
   if (t.id === "cfg-calmo") p.calmo = t.checked;
   if (t.id === "cfg-vibrar") p.vibrar = t.checked;
