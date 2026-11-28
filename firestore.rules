@@ -54,6 +54,16 @@ service cloud.firestore {
         && horaOk(d.hora);
     }
 
+    // ---------- Humor (check-ins) ----------
+    function moodValido(d) {
+      return d.keys().hasOnly(['data', 'hora', 'nivel', 'tags', 'nota', 'criadoEm'])
+        && d.keys().hasAll(['data', 'hora', 'nivel'])
+        && dataOk(d.data) && horaOk(d.hora)
+        && d.nivel is int && d.nivel >= 1 && d.nivel <= 5
+        && (!('tags' in d) || (d.tags is list && d.tags.size() <= 12))
+        && (!('nota' in d) || (d.nota is string && d.nota.size() <= 300));
+    }
+
     match /users/{uid}/items/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && itemValido(request.resource.data);
@@ -67,6 +77,11 @@ service cloud.firestore {
     match /users/{uid}/medlogs/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && logValido(request.resource.data);
+    }
+
+    match /users/{uid}/moods/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && moodValido(request.resource.data);
     }
   }
 }

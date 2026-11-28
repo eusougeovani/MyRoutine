@@ -22,6 +22,12 @@ export const observarLogs = (ini, fim, cb) =>
   onSnapshot(query(colL(), where("data", ">=", ini), where("data", "<=", fim)), s => cb(s.docs.map(d => d.data())));
 export const salvarMed = (id, m) => id ? updateDoc(doc(colM(), id), m) : addDoc(colM(), { ...m, criadoEm: serverTimestamp() });
 export const removerMed = id => deleteDoc(doc(colM(), id));
+// Humor: users/{uid}/moods — vários check-ins por dia
+const colH = () => collection(db, "users", auth.currentUser.uid, "moods");
+export const observarMoods = (ini, fim, cb) =>
+  onSnapshot(query(colH(), where("data", ">=", ini), where("data", "<=", fim)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))));
+export const salvarMood = m => addDoc(colH(), { ...m, criadoEm: serverTimestamp() });
+export const removerMood = id => deleteDoc(doc(colH(), id));
 export const marcarTomado = (medId, data, hora, tomado) => {
   const r = doc(colL(), `${medId}_${data}_${hora.replace(":", "")}`);
   return tomado ? setDoc(r, { medId, data, hora, em: serverTimestamp() }) : deleteDoc(r);

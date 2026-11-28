@@ -1,6 +1,7 @@
 import { entrarComGoogle, sair, aoMudarUsuario } from "./firebase.js";
 import { iniciarAgenda, pararAgenda, novaTarefa, aoMudarMeds } from "./agenda.js";
 import { abrirLista } from "./meds-ui.js";
+import { iniciarHumor, pararHumor } from "./humor.js";
 import { reagendar, ativarAvisos, textoStatus } from "./scheduler.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -75,8 +76,8 @@ aoMudarUsuario(user => {
     $("#usuario-info").textContent = user.email || "";
     atualizarDia(user.displayName);
     rotear();
-    iniciarAgenda();
-  } else pararAgenda();
+    iniciarAgenda(); iniciarHumor();
+  } else { pararAgenda(); pararHumor(); }
 });
 
 /* ---------- Service Worker ---------- */

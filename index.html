@@ -53,7 +53,26 @@
       <div id="cal-corpo"></div>
     </section>
     <section data-view="humor" hidden>
-      <div class="vazio"><p><strong>Como você está?</strong></p><p>O registro de humor chega na próxima etapa.</p></div>
+      <form id="humor-form" class="cartao-humor">
+        <h3>Como você está agora?</h3>
+        <div id="humor-niveis" class="niveis" role="radiogroup" aria-label="Como você está agora"></div>
+        <fieldset class="dias"><legend>O que está presente? (opcional)</legend><div id="humor-tags" class="chips chips--quebra"></div></fieldset>
+        <label>Quer anotar algo? (opcional)<textarea name="nota" rows="2" maxlength="300"></textarea></label>
+        <button class="btn btn--primario" type="submit">Registrar</button>
+        <p id="humor-ok" class="muted" role="status" hidden>Registrado.</p>
+      </form>
+      <h3 class="sec">Hoje</h3>
+      <div id="humor-hoje"></div>
+      <h3 class="sec">Visão geral</h3>
+      <div class="seg seg--2" role="group" aria-label="Período"><button data-hper="semana">Semana</button><button data-hper="mes">Mês</button></div>
+      <div class="cal-nav">
+        <button class="btn btn--icone" id="humor-ant" aria-label="Anterior">‹</button>
+        <button class="cal-rotulo" id="humor-rotulo" aria-label="Voltar para hoje"></button>
+        <button class="btn btn--icone" id="humor-prox" aria-label="Próximo">›</button>
+      </div>
+      <p id="humor-resumo" class="muted"></p>
+      <div id="humor-grafico"></div>
+      <div id="humor-top"></div>
     </section>
     <section data-view="mais" hidden>
       <div class="lista">

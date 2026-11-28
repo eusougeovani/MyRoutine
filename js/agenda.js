@@ -1,4 +1,5 @@
-import { observar, criar, atualizar, remover, observarMeds, observarLogs, marcarTomado } from "./dados.js";
+import { observar, criar, atualizar, remover, observarMeds, observarLogs, marcarTomado, observarMoods } from "./dados.js";
+import { humorPorDia } from "./humor-base.js";
 import { ocorrencias } from "./meds.js";
 import { setMeds, abrirMed } from "./meds-ui.js";
 import { iso, deIso, somarDias, inicioSemana, fmt } from "./datas.js";
@@ -7,7 +8,7 @@ import { listaHTML, ordenar, itemHTML } from "./lista.js";
 const $ = (s, r = document) => r.querySelector(s);
 const cache = new Map();                       // id -> item (para editar)
 let estado = { modo: "dia", ref: new Date() };
-let offHoje, offCal, offMeds, offLH, offLC, relogio, itensHoje = [], itensCal = [];
+let offHoje, offCal, offMeds, offLH, offLC, offMC, moodsCal = [], relogio, itensHoje = [], itensCal = [];
 let meds = [], logsHoje = [], logsCal = [], gancho = () => {};
 export const aoMudarMeds = f => (gancho = f);
 const compH = () => { const h = iso(new Date()); return [...itensHoje, ...ocorrencias(meds, h, h, logsHoje)]; };
@@ -43,6 +44,7 @@ function assinarCal() {
   offCal?.(); const [a, b] = faixa();
   offCal = observar(a, b, x => { itensCal = x; guardar(x); renderCal(); });
   offLC?.(); offLC = observarLogs(a, b, l => { logsCal = l; renderCal(); });
+  offMC?.(); offMC = observarMoods(a, b, l => { moodsCal = l; renderCal(); });
   renderCal();
 }
 function rotuloCal() {
@@ -56,14 +58,15 @@ function renderCal() {
   document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === estado.modo));
   const alvo = $("#cal-corpo"), por = {}, todosC = compC(); guardar(todosC);
   todosC.forEach(i => (por[i.data] ||= []).push(i));
+  const hum = humorPorDia(moodsCal);
 
   if (estado.modo === "dia") {
-    alvo.innerHTML = (por[iso(estado.ref)]?.length ? listaHTML(por[iso(estado.ref)]) : `<div class="vazio"><p>Dia livre.</p></div>`);
+    alvo.innerHTML = (hum[iso(estado.ref)] ? `<p class="muted">Humor do dia: ${hum[iso(estado.ref)]}</p>` : "") + (por[iso(estado.ref)]?.length ? listaHTML(por[iso(estado.ref)]) : `<div class="vazio"><p>Dia livre.</p></div>`);
   } else if (estado.modo === "semana") {
     const i0 = inicioSemana(estado.ref);
     alvo.innerHTML = Array.from({ length: 7 }, (_, n) => {
       const d = somarDias(i0, n), l = por[iso(d)] || [];
-      return `<section class="dia"><h4>${fmt(d, { weekday: "long", day: "numeric" })}</h4>${l.length ? listaHTML(l) : `<p class="muted">Livre</p>`}</section>`;
+      return `<section class="dia"><h4>${fmt(d, { weekday: "long", day: "numeric" })}${hum[iso(d)] ? " " + hum[iso(d)] : ""}</h4>${l.length ? listaHTML(l) : `<p class="muted">Livre</p>`}</section>`;
     }).join("");
   } else {
     const r = estado.ref, prim = new Date(r.getFullYear(), r.getMonth(), 1), tot = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
@@ -72,7 +75,7 @@ function renderCal() {
     h += "<span></span>".repeat(prim.getDay());
     for (let d = 1; d <= tot; d++) {
       const k = iso(new Date(r.getFullYear(), r.getMonth(), d)), n = por[k]?.length || 0;
-      h += `<button class="mes__dia ${k === hoje ? "mes__dia--hoje" : ""}" data-dia="${k}" aria-label="${d}, ${n ? n + " itens" : "livre"}">${d}<i class="${n ? "ponto" : ""}"></i></button>`;
+      h += `<button class="mes__dia ${k === hoje ? "mes__dia--hoje" : ""}" data-dia="${k}" aria-label="${d}, ${n ? n + " itens" : "livre"}">${d}<span class="mes__meta"><i class="${n ? "ponto" : ""}"></i>${hum[k] || ""}</span></button>`;
     }
     alvo.innerHTML = h + "</div>";
   }
@@ -136,7 +139,7 @@ export function iniciarAgenda() {
   estado = { modo: "dia", ref: new Date() }; assinarCal();
 }
 export function pararAgenda() {
-  [offHoje, offCal, offMeds, offLH, offLC].forEach(f => f?.()); clearInterval(relogio);
+  [offHoje, offCal, offMeds, offLH, offLC, offMC].forEach(f => f?.()); clearInterval(relogio);
   cache.clear(); itensHoje = itensCal = []; meds = logsHoje = logsCal = [];
 }
 
