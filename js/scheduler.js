@@ -16,8 +16,8 @@ function agrupar(occ) {
     const [y, mo, d] = o.data.split("-").map(Number), [h, mi] = o.hora.split(":").map(Number);
     const at = new Date(y, mo - 1, d, h, mi, 0), k = at.getTime();
     if (k <= agora) continue;
-    if (!g.has(k)) g.set(k, { at, nomes: [] });
-    g.get(k).nomes.push(o.titulo);
+    if (!g.has(k)) g.set(k, { at, nomes: [], cats: [] });
+    g.get(k).nomes.push(o.titulo); g.get(k).cats.push(o.cat);
   }
   return [...g.values()].sort((a, b) => a.at - b.at);
 }
@@ -35,7 +35,7 @@ export async function reagendar(meds, logsHoje) {
     if (perm.display !== "granted") return { modo: "nativo", ativo: false };
     await LN.createChannel({ id: "remedios", name: "Remédios", importance: 5, vibration: true, visibility: 1 });
     if (grupos.length) await LN.schedule({ notifications: grupos.map(g => ({
-      id: idDe(g.at.getTime()), title: "Hora do remédio", body: g.nomes.join(", "), channelId: "remedios",
+      id: idDe(g.at.getTime()), title: g.cats.includes("remedio") ? "Hora do remédio" : "Lembrete", body: g.nomes.join(", "), channelId: "remedios",
       schedule: { at: g.at, allowWhileIdle: true } })) });
     const ex = await LN.checkExactNotificationSetting?.();
     return { modo: "nativo", ativo: true, exato: !ex || ex.exact_alarm === "granted" };
@@ -48,7 +48,7 @@ export async function reagendar(meds, logsHoje) {
     if (g.at.getTime() > limite) break;
     timers.push(setTimeout(async () => {
       const reg = await navigator.serviceWorker.ready;
-      reg.showNotification("Hora do remédio", { body: g.nomes.join(", "), tag: "med-" + g.at.getTime(),
+      reg.showNotification(g.cats.includes("remedio") ? "Hora do remédio" : "Lembrete", { body: g.nomes.join(", "), tag: "med-" + g.at.getTime(),
         requireInteraction: true, vibrate: [200, 100, 200], icon: "icons/icon-192.png" });
     }, g.at.getTime() - Date.now()));
   }

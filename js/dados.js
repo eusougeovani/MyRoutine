@@ -1,4 +1,4 @@
-import { collection, doc, addDoc, setDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp }
+import { collection, doc, addDoc, setDoc, updateDoc, deleteField, deleteDoc, query, where, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { auth, db } from "./firebase.js";
 
@@ -10,6 +10,7 @@ export function observar(ini, fim, cb) {
   return onSnapshot(q, s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))));
 }
 // Sem await: offline, a gravação só confirma quando a internet volta.
+export { deleteField };
 export const criar = i => addDoc(col(), { ...i, criadoEm: serverTimestamp() });
 export const atualizar = (id, p) => updateDoc(doc(col(), id), p);
 export const remover = id => deleteDoc(doc(col(), id));

@@ -1,4 +1,4 @@
-import { observar, criar, atualizar, remover, observarMeds, observarLogs, marcarTomado, observarMoods } from "./dados.js";
+import { observar, criar, atualizar, remover, deleteField, observarMeds, observarLogs, marcarTomado, observarMoods } from "./dados.js";
 import { humorPorDia } from "./humor-base.js";
 import { ocorrencias } from "./meds.js";
 import { setMeds, abrirMed } from "./meds-ui.js";
@@ -23,7 +23,7 @@ function renderHoje() {
   const ag = new Date(), hm = `${String(ag.getHours()).padStart(2, "0")}:${String(ag.getMinutes()).padStart(2, "0")}`;
   const atras = o.filter(i => i.tipo === "remedio" && !i.feito && i.hora <= hm);
   $("#pendentes").innerHTML = atras.length
-    ? `<p class="pend__t">Remédios para tomar agora</p><ul class="itens">${atras.map(itemHTML).join("")}</ul>` : "";
+    ? `<p class="pend__t">Para fazer agora</p><ul class="itens">${atras.map(itemHTML).join("")}</ul>` : "";
   const prox = pend[0];
   $("#agora").innerHTML = !o.length ? "" : prox
     ? `<p class="muted">Próximo</p><p class="agora__t">${prox.hora ? prox.hora + " · " : ""}${prox.titulo.replace(/</g, "&lt;")}</p>
@@ -87,13 +87,14 @@ const passo = n => { const r = estado.ref;
 /* ---------- Formulário ---------- */
 const form = $("#form-item"), dlg = $("#form-wrap");
 let editando = null;
-export function novaTarefa(data = iso(new Date())) { abrir(null, data); }
-function abrir(item, data) {
+export function novaTarefa(data = iso(new Date()), cat = "tarefa") { abrir(null, data, cat); }
+function abrir(item, data, cat = "tarefa") {
   editando = item; form.reset();
-  $("#f-titulo-h").textContent = item ? "Editar tarefa" : "Nova tarefa";
+  $("#f-titulo-h").textContent = item ? "Editar item" : "Novo item";
   form.titulo.value = item?.titulo || "";
   form.data.value = item?.data || data;
-  form.hora.value = item?.hora || "";
+  form.hora.value = item?.hora || ""; form.horaFim.value = item?.horaFim || "";
+  form.cat.value = item ? (item.tipo === "trabalho" ? (item.cat || "bloco") : "tarefa") : cat;
   form.passos.value = (item?.passos || []).map(p => p.t).join("\n");
   $("#f-excluir").hidden = !item;
   dlg.showModal(); form.titulo.focus();
@@ -104,11 +105,14 @@ form.addEventListener("submit", e => {
   const antigos = editando?.passos || [];
   const passos = form.passos.value.split("\n").map(t => t.trim()).filter(Boolean)
     .map(t => ({ t, f: antigos.find(p => p.t === t)?.f || false }));
-  const dados = { tipo: "tarefa", titulo, data: form.data.value, hora: form.hora.value || null, passos };
-  editando ? atualizar(editando.id, dados) : criar({ ...dados, feito: false });
+  const c = form.cat.value, trab = c !== "tarefa";
+  const dados = { tipo: trab ? "trabalho" : "tarefa", titulo, data: form.data.value, hora: form.hora.value || null,
+    horaFim: form.horaFim.value || null, passos };
+  if (editando) atualizar(editando.id, { ...dados, cat: trab ? c : deleteField() });
+  else criar({ ...dados, ...(trab ? { cat: c } : {}), feito: false });
   dlg.close();
 });
-$("#f-cancelar").addEventListener("click", () => form.close());
+$("#f-cancelar").addEventListener("click", () => dlg.close());
 $("#f-excluir").addEventListener("click", () => {
   if (editando && confirm("Excluir esta tarefa?")) { remover(editando.id); dlg.close(); }
 });
@@ -154,3 +158,6 @@ document.querySelectorAll("[data-modo]").forEach(b => b.addEventListener("click"
 $("#cal-ant").addEventListener("click", () => passo(-1));
 $("#cal-prox").addEventListener("click", () => passo(1));
 $("#cal-hoje").addEventListener("click", () => { estado.ref = new Date(); assinarCal(); });
+
+export const registrar = guardar;
+export const cliqueItem = cliqueLista;

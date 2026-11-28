@@ -133,3 +133,11 @@ a{color:inherit;text-decoration:none}
 .col__e{font-size:1.25rem;min-height:1.5rem}
 .mes__meta{display:flex;align-items:center;gap:2px;min-height:14px;font-size:.75rem}
 .mes__dia--est{cursor:default}
+
+/* ---------- Etapa 5: trabalho + correções ---------- */
+.folha select{font:inherit;font-size:var(--t-corpo);color:var(--tinta);background:var(--bg);border:1px solid var(--borda);
+  border-radius:var(--r-p);padding:0 var(--e3);min-height:var(--toque);width:100%}
+.hlinha{display:flex;gap:var(--e2);margin-bottom:var(--e2)}
+.hlinha input{flex:1}
+.hlinha .btn{padding:0;width:var(--toque)}
+.item--trabalho{border-left:4px solid var(--borda)}

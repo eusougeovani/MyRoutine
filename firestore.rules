@@ -22,19 +22,21 @@ service cloud.firestore {
 
     // ---------- Tarefas (e, depois, trabalho/estudo) ----------
     function itemValido(d) {
-      return d.keys().hasOnly(['tipo', 'titulo', 'data', 'hora', 'passos', 'feito', 'criadoEm'])
+      return d.keys().hasOnly(['tipo', 'titulo', 'data', 'hora', 'horaFim', 'cat', 'passos', 'feito', 'criadoEm'])
         && d.keys().hasAll(['tipo', 'titulo', 'data', 'feito'])
         && d.tipo in ['tarefa', 'trabalho', 'estudo']
         && textoOk(d.titulo, 120)
         && dataOk(d.data)
         && d.feito is bool
         && (!('hora' in d) || d.hora == null || horaOk(d.hora))
+        && (!('horaFim' in d) || d.horaFim == null || horaOk(d.horaFim))
+        && (!('cat' in d) || d.cat in ['bloco', 'reuniao', 'pausa', 'pendencia'])
         && (!('passos' in d) || (d.passos is list && d.passos.size() <= 30));
     }
 
     // ---------- Remédios (regra de recorrência) ----------
     function medValido(d) {
-      return d.keys().hasOnly(['nome', 'dose', 'horarios', 'dias', 'inicio', 'fim', 'ativo', 'criadoEm'])
+      return d.keys().hasOnly(['nome', 'dose', 'horarios', 'dias', 'inicio', 'fim', 'ativo', 'cat', 'criadoEm'])
         && d.keys().hasAll(['nome', 'horarios', 'inicio'])
         && textoOk(d.nome, 80)
         && (!('dose' in d) || (d.dose is string && d.dose.size() <= 60))
@@ -42,7 +44,8 @@ service cloud.firestore {
         && (!('dias' in d) || (d.dias is list && d.dias.size() <= 7))
         && dataOk(d.inicio)
         && (!('fim' in d) || d.fim == null || dataOk(d.fim))
-        && (!('ativo' in d) || d.ativo is bool);
+        && (!('ativo' in d) || d.ativo is bool)
+        && (!('cat' in d) || d.cat in ['remedio', 'agua', 'refeicao', 'pausa', 'outro']);
     }
 
     // ---------- Registro de "tomei" ----------

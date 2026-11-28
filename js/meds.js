@@ -10,7 +10,7 @@ export function ocorrencias(meds, ini, fim, logs) {
       if (m.ativo === false || k < (m.inicio || "0000") || (m.fim && k > m.fim)) continue;
       if (m.dias?.length && !m.dias.includes(d.getDay())) continue;
       for (const h of m.horarios || [])
-        out.push({ id: `m:${m.id}:${k}:${h}`, tipo: "remedio", medId: m.id, titulo: m.nome, sub: m.dose || "",
+        out.push({ id: `m:${m.id}:${k}:${h}`, tipo: "remedio", cat: m.cat || "remedio", medId: m.id, titulo: m.nome, sub: m.dose || "",
                    data: k, hora: h, feito: feitos.has(`${m.id}|${k}|${h}`) });
     }
   }

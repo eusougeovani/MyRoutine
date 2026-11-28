@@ -74,9 +74,22 @@
       <div id="humor-grafico"></div>
       <div id="humor-top"></div>
     </section>
+    <section data-view="trabalho" hidden>
+      <p class="muted">Seu dia de trabalho e os lembretes de cuidado.</p>
+      <button id="trab-novo" class="btn btn--primario">Adicionar ao trabalho</button>
+      <h3 class="sec">Hoje</h3><div id="trab-hoje"></div>
+      <h3 class="sec">Próximos 7 dias</h3><div id="trab-prox"></div>
+      <h3 class="sec">Lembretes de cuidado</h3>
+      <p class="muted">Água, refeições e pausas. Os avisos funcionam como os dos remédios (ative em Mais).</p>
+      <div id="trab-cuidados" class="itens"></div>
+      <div id="cuidado-sug" class="vazio" hidden><p>Quer começar com uma sugestão? Água, almoço e uma pausa, de segunda a sexta. Dá para mudar tudo depois.</p>
+        <button id="cuidado-sug-btn" class="btn">Usar sugestão</button></div>
+      <button id="cuidado-novo" class="btn btn--fantasma">Adicionar lembrete</button>
+    </section>
     <section data-view="mais" hidden>
       <div class="lista">
         <p id="usuario-info" class="muted"></p>
+        <button id="btn-trabalho" class="btn">Trabalho</button>
         <button id="btn-meds" class="btn">Meus remédios</button>
         <div class="vazio"><p><strong>Avisos de remédio</strong></p><p id="avisos-status" class="muted"></p>
           <button id="btn-avisos" class="btn">Ativar avisos neste aparelho</button></div>
@@ -96,20 +109,24 @@
   <dialog id="folha" class="folha">
     <h3>O que você quer adicionar?</h3>
     <button class="btn" id="novo-tarefa">Tarefa</button>
-    <button class="btn" data-novo>Remédio</button>
-    <button class="btn" data-novo>Humor</button>
-    <button class="btn" data-novo>Trabalho</button>
-    <p id="folha-aviso" class="muted" hidden>Isso chega nas próximas etapas.</p>
+    <button class="btn" id="novo-remedio">Remédio</button>
+    <button class="btn" id="novo-humor">Humor</button>
+    <button class="btn" id="novo-trabalho">Trabalho</button>
     <button class="btn btn--fantasma" id="btn-fechar">Fechar</button>
   </dialog>
 
   <dialog class="folha" id="form-wrap"><form id="form-item" class="folha__form">
-    <h3 id="f-titulo-h">Nova tarefa</h3>
-    <label>O que precisa ser feito?<input name="titulo" required maxlength="120" autocomplete="off"></label>
+    <h3 id="f-titulo-h">Novo item</h3>
+    <label>Tipo<select name="cat">
+      <option value="tarefa">Tarefa</option><option value="bloco">Trabalho · bloco de foco</option>
+      <option value="reuniao">Trabalho · reunião</option><option value="pausa">Trabalho · pausa</option>
+      <option value="pendencia">Trabalho · pendência</option></select></label>
+    <label>O que é?<input name="titulo" required maxlength="120" autocomplete="off"></label>
     <div class="linha">
       <label>Dia<input type="date" name="data" required></label>
-      <label>Hora (opcional)<input type="time" name="hora"></label>
+      <label>Início (opcional)<input type="time" name="hora"></label>
     </div>
+    <label>Término (opcional)<input type="time" name="horaFim"></label>
     <label>Passos pequenos (um por linha, opcional)<textarea name="passos" rows="3"></textarea></label>
     <button class="btn btn--primario" type="submit">Salvar</button>
     <button class="btn btn--fantasma" type="button" id="f-cancelar">Cancelar</button>
@@ -126,9 +143,11 @@
 
   <dialog id="med-wrap" class="folha"><form id="med-form" class="folha__form">
     <h3 id="med-h">Novo remédio</h3>
+    <label id="med-cat-l" hidden>Tipo de lembrete<select name="cat"><option value="agua">Água</option><option value="refeicao">Refeição</option><option value="pausa">Pausa</option><option value="outro">Outro</option></select></label>
     <label>Nome<input name="nome" required maxlength="80" autocomplete="off"></label>
-    <label>Dose (opcional)<input name="dose" maxlength="60" placeholder="ex.: 1 comprimido" autocomplete="off"></label>
-    <label>Horários (separe por vírgula)<input name="horarios" placeholder="08:00, 20:00" inputmode="numeric" autocomplete="off"></label>
+    <label id="med-dose-l">Dose (opcional)<input name="dose" maxlength="60" placeholder="ex.: 1 comprimido" autocomplete="off"></label>
+    <fieldset class="dias"><legend>Horários</legend><div id="med-horarios" class="horarios"></div>
+      <button type="button" class="btn btn--fantasma" id="med-add-h">+ Adicionar horário</button></fieldset>
     <fieldset class="dias"><legend>Dias da semana</legend><div id="med-dias" class="chips"></div></fieldset>
     <div class="linha"><label>Começa em<input type="date" name="inicio" required></label><label>Termina em (opcional)<input type="date" name="fim"></label></div>
     <label class="chk"><input type="checkbox" name="ativo" checked> Lembrar deste remédio</label>
