@@ -31,7 +31,7 @@ const area = async n => (areas[n] ||= await import(n === "estudos" ? "./areas/es
 function sob(view) {
   if (view === "humor" && !iniciados.has(view)) { iniciados.add(view); iniciarHumor(); }
   if (view === "trabalho" && !iniciados.has(view)) { iniciados.add(view); iniciarTrabalho(); }
-  if (view === "estudos" && !iniciados.has(view)) { iniciados.add(view); area("estudos").then(m => m.iniciarFoco()); }
+  if (view === "estudos") { const novo = !iniciados.has(view); iniciados.add(view); area("estudos").then(m => { if (novo) m.iniciarFoco(); m.aoMostrar(); }); }
   if (view === "financas" && !iniciados.has(view)) { iniciados.add(view); area("financas").then(m => m.iniciarFin()); }
 }
 function rotear() {

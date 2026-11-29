@@ -1,4 +1,4 @@
-import { observar, criar, atualizar, remover, deleteField, observarMeds, observarLogs, marcarTomado, observarMoods, observarContas, observarFin, pagarConta } from "./dados.js";
+import { observar, criar, atualizar, remover, deleteField, observarMeds, observarLogs, marcarTomado, observarMoods, observarContas, observarFin, pagarConta, contarCartoes } from "./dados.js";
 import { humorPorDia } from "./humor-base.js";
 import { ocorrencias } from "./meds.js";
 import { setMeds, abrirMed } from "./meds-ui.js";
@@ -23,6 +23,9 @@ const extrasContas = () => {
 };
 
 const guardar = a => a.forEach(i => cache.set(i.id, i));
+let cartoesN = 0;
+function atualizarCartoes() { contarCartoes(iso(new Date()), prefs().novosPorDia).then(n => { cartoesN = n; renderHoje(); }).catch(() => {}); }
+document.addEventListener("cartoes-mudou", () => { if (prefs().mods.estudos) atualizarCartoes(); });
 let filtro = "tudo"; const filtroOk = i => filtro === "tudo" || i.tipo === filtro;
 
 // Resumo do dia para o painel do Hoje (tudo vem do que o calendário já carregou)
@@ -38,6 +41,7 @@ function resumo() {
     remedios: { pend: rem.filter(i => !i.feito && i.hora <= hm).length, prox: proxRem?.hora || null, total: rem.length },
     humor: { n: hs.length, ultimo: hs.length ? hs[hs.length - 1].nivel : null },
     estudo: { min: todos.filter(i => i.tipo === "estudo").reduce((s, i) => s + (i.min || 0), 0) },
+    cartoes: cartoesN,
     trabalho: { prox: proxTrab ? { hora: proxTrab.hora, titulo: proxTrab.titulo } : null },
     fin: { n: venc.length, prox: venc[0] ? { data: venc[0].data, titulo: venc[0].titulo } : null } };
 }
@@ -168,6 +172,7 @@ function cliqueLista(e) {
 export function iniciarAgenda(o = {}) {
   opcoes = { meds: o.meds ?? true, humor: o.humor ?? true, fin: o.fin ?? false };
   document.querySelectorAll("[data-modf]").forEach(el => (el.hidden = !prefs().mods[el.dataset.modf]));
+  if (prefs().mods.estudos) atualizarCartoes();
   const h = iso(new Date());
   offHoje = observar(h, h, x => { itensHoje = x; guardar(x); renderHoje(); });
   offMeds = !opcoes.meds ? null : observarMeds(m => { meds = m; setMeds(m); renderHoje(); renderCal(); gancho(meds, logsHoje, extrasContas()); });

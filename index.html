@@ -107,6 +107,8 @@
       <button id="cuidado-novo" class="btn btn--fantasma">Adicionar lembrete</button>
     </section>
     <section data-view="estudos" hidden>
+      <div class="seg seg--2" role="group" aria-label="Estudos"><button data-aba="foco">Foco</button><button data-aba="cartoes">Cartões</button></div>
+      <div id="aba-foco">
       <div class="timer">
         <p id="foco-modo" class="timer__modo">Foco</p>
         <div class="timer__anel">
@@ -134,6 +136,14 @@
       <h3 class="sec">Por assunto · 30 dias</h3><div id="foco-materias"></div>
       <h3 class="sec">Hoje</h3><div id="foco-lista"></div>
       <button class="btn" id="foco-manual">Registrar uma sessão</button>
+    </div>
+      <div id="aba-cartoes" hidden>
+        <div id="fc-resumo" class="kpis"></div>
+        <button class="btn btn--primario" id="fc-revisar">Revisar agora</button>
+        <h3 class="sec">Baralhos</h3><div id="fc-decks" class="itens"></div>
+        <button class="btn btn--fantasma" id="fc-novo-deck">Novo baralho</button>
+        <h3 class="sec">Revisões · 7 dias</h3><div id="fc-semana"></div>
+      </div>
     </section>
     <section data-view="financas" hidden>
       <div class="cal-nav">
@@ -292,6 +302,41 @@
     <button class="btn btn--perigo" type="button" id="meta-excluir" hidden>Excluir</button>
   </form></dialog>
 
+  <dialog id="fc-estudo" class="folha fc-estudo">
+    <div class="fc-topo"><span id="fc-prog" class="muted"></span><button class="btn btn--fantasma" id="fc-sair">Sair</button></div>
+    <div id="fc-corpo">
+      <div class="fc-face" id="fc-frente"></div>
+      <div class="fc-face fc-face--verso" id="fc-verso" hidden></div>
+      <button class="btn btn--primario" id="fc-mostrar">Mostrar resposta</button>
+      <div class="fc-notas" id="fc-notas" hidden></div>
+    </div>
+    <div id="fc-fim" hidden><h3>Pronto por agora</h3><p class="muted" id="fc-fim-t"></p><button class="btn btn--primario" id="fc-fim-ok">Concluir</button></div>
+  </dialog>
+
+  <dialog id="fc-deck-dlg" class="folha">
+    <h3 id="fc-deck-nome"></h3>
+    <div id="fc-deck-lista" class="itens"></div>
+    <button class="btn btn--primario" id="fc-deck-add">Adicionar cartão</button>
+    <label class="btn fc-arquivo">Importar do Anki (.txt)<input type="file" id="fc-deck-importar" accept=".txt,.tsv,.csv,text/plain" hidden></label>
+    <button class="btn" id="fc-deck-exportar">Exportar (.txt)</button>
+    <button class="btn btn--fantasma" id="fc-deck-renomear">Renomear</button>
+    <button class="btn btn--perigo" id="fc-deck-excluir">Excluir baralho</button>
+    <button class="btn btn--fantasma" id="fc-deck-fechar">Fechar</button>
+  </dialog>
+
+  <dialog id="fc-card-dlg" class="folha"><form id="fc-card-form" class="folha__form">
+    <h3>Cartão</h3>
+    <div class="seg seg--2" role="group" aria-label="Tipo de cartão"><button type="button" data-ftipo="basico">Frente e verso</button><button type="button" data-ftipo="lacuna">Lacuna</button></div>
+    <label>Frente<textarea name="frente" rows="3" maxlength="2000"></textarea></label>
+    <p id="fc-dica" class="muted" hidden>Escreva a frase e coloque entre {{ }} o que quer esconder. Ex.: A capital é {{Brasília}}.</p>
+    <label id="fc-verso-l">Verso<textarea name="verso" rows="3" maxlength="2000"></textarea></label>
+    <p id="fc-card-erro" class="erro" role="alert" hidden>Preencha o cartão (na lacuna, use {{ }} em volta da resposta).</p>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn" type="button" id="fc-card-novo">Salvar e criar outro</button>
+    <button class="btn btn--fantasma" type="button" id="fc-card-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="fc-card-excluir" hidden>Excluir</button>
+  </form></dialog>
+
   <dialog id="config-dlg" class="folha">
     <h3>Configurações</h3>
     <section class="cfg"><h4>Módulos</h4>
@@ -305,6 +350,7 @@
       <label class="chk"><input type="checkbox" id="cfg-calmo"> Reduzir animações</label></section>
     <section class="cfg"><h4>Foco</h4>
       <label>Meta da semana (minutos)<input type="number" id="cfg-meta" min="30" max="3000" step="30"></label>
+      <label>Cartões novos por dia<input type="number" id="cfg-novos" min="0" max="100"></label>
       <label class="chk"><input type="checkbox" id="cfg-guarda"> Pausar se eu sair da tela</label>
       <label class="chk"><input type="checkbox" id="cfg-tela"> Manter a tela ligada durante o foco</label></section>
     <section class="cfg"><h4>Avisos</h4><label class="chk"><input type="checkbox" id="cfg-vibrar"> Vibrar nos avisos</label></section>

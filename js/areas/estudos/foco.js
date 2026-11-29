@@ -143,7 +143,7 @@ $("#foco-lista").addEventListener("click", e => {
 export function iniciarFoco() {
   off = observar(iso(somarDias(new Date(), -60)), iso(new Date()), x => { itens = x.filter(i => i.tipo === "estudo"); render(); });
 }
-export function pararFoco() { off?.(); itens = []; }
+export function pararFoco() { off?.(); itens = []; cartoesMod?.pararCartoes(); }
 
 /* ---------- Resumo da semana + desempenho por assunto ---------- */
 let ultimoTexto = "";
@@ -164,3 +164,14 @@ $("#foco-semana").addEventListener("click", async e => {
   const b = e.target.closest("#foco-copiar"); if (!b) return;
   try { await navigator.clipboard.writeText(ultimoTexto); b.textContent = "Copiado"; } catch { b.textContent = "Não foi possível copiar"; }
 });
+
+/* ---------- Abas: Foco | Cartões ---------- */
+let cartoesMod = null;
+function aba(n) {
+  ["foco", "cartoes"].forEach(x => ($("#aba-" + x).hidden = x !== n));
+  document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-pressed", b.dataset.aba === n));
+  if (n === "cartoes") import("./cartoes.js").then(m => { cartoesMod = m; m.abrirCartoes(); });
+}
+document.querySelectorAll("[data-aba]").forEach(b => b.addEventListener("click", () => aba(b.dataset.aba)));
+export function aoMostrar() { const p = sessionStorage.getItem("mr.aba"); if (p) { sessionStorage.removeItem("mr.aba"); aba(p); } }
+aba("foco");

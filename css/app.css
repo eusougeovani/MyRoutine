@@ -260,3 +260,21 @@ body{background:var(--bg) radial-gradient(120% 60% at 50% -10%,var(--acento-fund
 input[type=range]{accent-color:var(--acento);width:100%}
 .musica .chk{display:flex;align-items:center;gap:var(--e3)}
 .musica .chk input{width:24px;height:24px;accent-color:var(--acento)}
+
+/* ---------- Etapa 11: cartões ---------- */
+.deckrow{display:flex;gap:var(--e2);align-items:stretch}.deckrow .cartao{flex:1;min-width:0}
+.deckrow>.btn{flex:none}
+.fc-estudo{min-height:70dvh}
+.fc-topo{display:flex;justify-content:space-between;align-items:center}
+.fc-face{display:grid;place-items:center;min-height:150px;padding:var(--e5);font-size:1.25rem;line-height:1.5;text-align:center;white-space:pre-wrap;
+  background:var(--bg);border:1px solid var(--borda);border-radius:var(--r-g)}
+.fc-face--verso{margin-top:var(--e3);border-style:dashed;border-color:var(--acento)}
+#fc-corpo{display:grid;gap:var(--e3)}
+.fc-notas{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--e2)}
+.fc-notas .btn{display:grid;gap:2px;justify-items:center;padding:var(--e2) 2px;min-height:62px}
+.fc-notas small{font-size:.7rem;color:var(--tinta-suave);font-weight:400}
+mark{background:var(--acento-fundo);color:var(--tinta);border-radius:6px;padding:0 5px}
+mark.oculto{color:var(--acento)}
+.fc-arquivo{display:grid;place-items:center;cursor:pointer}
+#fc-fim{display:grid;gap:var(--e3);text-align:center;padding:var(--e5) 0}
+#fc-revisar:disabled{opacity:.6}

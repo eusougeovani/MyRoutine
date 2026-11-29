@@ -100,6 +100,27 @@ service cloud.firestore {
         && d.guardado is int && d.guardado >= 0 && d.guardado <= 1000000000;
     }
 
+    // ---------- Cartões (baralhos, revisão, estatística do dia) ----------
+    function numOk(d, k, a, b) { return !(k in d) || (d[k] is int && d[k] >= a && d[k] <= b); }
+    function deckValido(d) {
+      return d.keys().hasOnly(['nome', 'total', 'criadoEm']) && d.keys().hasAll(['nome', 'total'])
+        && textoOk(d.nome, 60) && d.total is int && d.total >= 0 && d.total <= 100000;
+    }
+    function cardValido(d) {
+      return d.keys().hasOnly(['deck', 'tipo', 'frente', 'verso', 'ease', 'int', 'due', 'reps', 'lapses', 'primeira', 'criadoEm'])
+        && d.keys().hasAll(['deck', 'tipo', 'frente', 'due'])
+        && textoOk(d.deck, 40) && d.tipo in ['basico', 'lacuna'] && textoOk(d.frente, 2000)
+        && (!('verso' in d) || (d.verso is string && d.verso.size() <= 2000))
+        && (d.due == 'novo' || dataOk(d.due))
+        && (!('ease' in d) || (d.ease is number && d.ease >= 1.3 && d.ease <= 3.5))
+        && numOk(d, 'int', 0, 3650) && numOk(d, 'reps', 0, 100000) && numOk(d, 'lapses', 0, 100000)
+        && (!('primeira' in d) || d.primeira == null || dataOk(d.primeira));
+    }
+    function statFcValido(d) {
+      return d.keys().hasOnly(['data', 'rev', 'ok', 'novos']) && d.keys().hasAll(['data']) && dataOk(d.data)
+        && numOk(d, 'rev', 0, 1000000) && numOk(d, 'ok', 0, 1000000) && numOk(d, 'novos', 0, 1000000);
+    }
+
     match /users/{uid}/items/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && itemValido(request.resource.data);
@@ -139,6 +160,21 @@ service cloud.firestore {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && id == 'orcamento'
         && request.resource.data.keys().hasOnly(['limites']) && request.resource.data.limites is map;
+    }
+
+    match /users/{uid}/decks/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && deckValido(request.resource.data);
+    }
+
+    match /users/{uid}/cards/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && cardValido(request.resource.data);
+    }
+
+    match /users/{uid}/fcstats/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && statFcValido(request.resource.data);
     }
   }
 }

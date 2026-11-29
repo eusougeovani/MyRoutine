@@ -13,6 +13,7 @@ export function montarCartoes(r, mods) {
   c.push({ id: "humor", titulo: "Humor", html: !!r.humor.n, valor: r.humor.n ? rosto(r.humor.ultimo) : "Registrar",
     legenda: r.humor.n ? `${r.humor.n} ${r.humor.n === 1 ? "registro" : "registros"} hoje` : "como você está?", destino: "#humor" });
   if (mods.estudos) c.push({ id: "estudos", titulo: "Estudos", valor: `${r.estudo.min} min`, legenda: r.estudo.min ? "de foco hoje" : "comece quando quiser", destino: "#estudos" });
+  if (mods.estudos && r.cartoes > 0) c.push({ id: "cartoes", titulo: "Cartões", valor: String(r.cartoes), legenda: "para revisar hoje", destino: "cartoes" });
   if (mods.trabalho) c.push({ id: "trabalho", titulo: "Trabalho", valor: r.trabalho.prox ? (r.trabalho.prox.hora || "Hoje") : "—",
     legenda: r.trabalho.prox ? r.trabalho.prox.titulo : "sem compromissos", destino: "#trabalho" });
   if (mods.financas) c.push({ id: "financas", titulo: "Finanças", valor: r.fin.n ? String(r.fin.n) : "Em dia",
@@ -29,6 +30,7 @@ export function renderPainel(resumo, mods) {
       const b = e.target.closest("[data-destino]"); if (!b) return; const d = b.dataset.destino;
       if (d === "agenda") document.getElementById("agenda-t")?.scrollIntoView({ behavior: "smooth" });
       else if (d === "remedios") (await import("./meds-ui.js")).abrirLista();
+      else if (d === "cartoes") { sessionStorage.setItem("mr.aba", "cartoes"); location.hash = "#estudos"; }
       else location.hash = d;
     });
   }
