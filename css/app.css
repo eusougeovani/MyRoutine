@@ -1,0 +1,251 @@
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tinta);font:var(--t-corpo)/1.55 var(--fonte);
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.2;margin:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.muted{color:var(--tinta-suave);font-size:var(--t-pequeno)}
+.erro{color:var(--alerta);font-size:var(--t-pequeno)}
+
+.btn{min-height:var(--toque);padding:0 var(--e5);border-radius:var(--r-m);border:1px solid var(--borda);
+  background:var(--superficie);color:var(--tinta);font:inherit;font-weight:600;cursor:pointer}
+.btn--primario{background:var(--acento);color:var(--acento-sobre);border-color:transparent}
+.btn--fantasma{background:transparent;border-color:transparent;color:var(--tinta-suave)}
+
+.login{min-height:100%;display:grid;place-items:center;padding:var(--e5)}
+.login__box{width:min(360px,100%);display:grid;gap:var(--e4);text-align:left}
+.login h1{font-size:var(--t-titulo)}
+
+.app{min-height:100%;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0)}
+.topo{padding:var(--e5) var(--e5) var(--e3)}
+.topo h2{font-size:var(--t-titulo)}
+.topo__data{color:var(--tinta-suave);font-size:var(--t-pequeno);text-transform:capitalize}
+#conteudo{flex:1;padding:var(--e3) var(--e5) calc(96px + env(safe-area-inset-bottom,0));
+  max-width:640px;width:100%;margin-inline:auto}
+.saudacao{margin:0 0 var(--e4);color:var(--tinta-suave)}
+.vazio{background:var(--superficie);border:1px dashed var(--borda);border-radius:var(--r-g);padding:var(--e5)}
+.vazio p{margin:0 0 var(--e2)}
+.lista{display:grid;gap:var(--e4)}
+
+.barra{position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;
+  background:var(--superficie);border-top:1px solid var(--borda);
+  padding:var(--e2) var(--e2) calc(var(--e2) + env(safe-area-inset-bottom,0))}
+.barra a{display:grid;justify-items:center;gap:2px;min-height:var(--toque);align-content:center;
+  color:var(--tinta-suave);font-size:.75rem;border-radius:var(--r-m)}
+.barra a i{font-style:normal;font-size:1.25rem;line-height:1}
+.barra a[aria-current="page"]{color:var(--acento);background:var(--acento-fundo)}
+.barra__novo{justify-self:center;width:56px;height:56px;margin-top:-20px;border-radius:50%;border:0;
+  background:var(--acento);color:var(--acento-sobre);font-size:2rem;line-height:1;cursor:pointer;box-shadow:var(--sombra)}
+
+.folha{border:0;border-radius:var(--r-g) var(--r-g) 0 0;background:var(--superficie);color:var(--tinta);
+  width:min(640px,100%);margin:auto auto 0;padding:var(--e5) var(--e5) calc(var(--e5) + env(safe-area-inset-bottom,0));
+  display:none;gap:var(--e3)}
+.folha[open]{display:grid}
+.folha::backdrop{background:rgba(20,18,28,.45)}
+
+@media (prefers-reduced-motion:no-preference){
+  .btn,.barra a{transition:background-color .15s,color .15s}
+}
+
+/* ---------- Etapa 2: tarefas e calendário ---------- */
+.agora{background:var(--acento-fundo);border-radius:var(--r-g);padding:var(--e5);margin-bottom:var(--e5)}
+.agora:empty{display:none}
+.agora p{margin:0}.agora__t{font-size:1.25rem;font-weight:700;margin:var(--e1) 0!important}
+.itens{list-style:none;margin:0;padding:0;display:grid;gap:var(--e3)}
+.item{display:flex;gap:var(--e3);align-items:flex-start;background:var(--superficie);border:1px solid var(--borda);
+  border-radius:var(--r-m);padding:var(--e3)}
+.item__corpo{flex:1;min-width:0}
+.item__texto{display:grid;gap:2px;width:100%;text-align:left;background:none;border:0;padding:var(--e2) 0;color:inherit;font:inherit;cursor:pointer;min-height:var(--toque);align-content:center}
+.item--feito .item__texto strong,.riscado{text-decoration:line-through;color:var(--tinta-suave)}
+.check{flex:none;width:var(--toque);height:var(--toque);background:none;border:0;cursor:pointer;position:relative}
+.check::before{content:"";position:absolute;inset:11px;border:2px solid var(--acento);border-radius:50%}
+.check[aria-pressed="true"]::before{background:var(--acento)}
+.check[aria-pressed="true"]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:var(--acento-sobre);font-weight:700}
+.passos{list-style:none;margin:0;padding:0 0 var(--e2)}
+.passos li{display:flex;align-items:center;gap:var(--e1)}
+.check--p{width:40px;height:40px}.check--p::before{inset:11px;border-radius:6px}
+
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--acento-fundo);border-radius:var(--r-m);padding:4px;margin-bottom:var(--e4)}
+.seg button{min-height:44px;border:0;border-radius:var(--r-p);background:none;color:var(--tinta-suave);font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--superficie);color:var(--tinta);box-shadow:var(--sombra)}
+.cal-nav{display:flex;align-items:center;gap:var(--e2);margin-bottom:var(--e2)}
+.cal-rotulo{flex:1;background:none;border:0;font:inherit;font-weight:700;text-transform:capitalize;color:var(--tinta);cursor:pointer;min-height:var(--toque)}
+.btn--icone{padding:0;width:var(--toque);font-size:1.5rem}
+.dia{margin-bottom:var(--e5)}.dia h4{margin:0 0 var(--e2);text-transform:capitalize;font-size:1rem}.dia p{margin:0}
+.mes{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--e1);margin-top:var(--e3)}
+.mes__cab{text-align:center;color:var(--tinta-suave);font-size:var(--t-pequeno)}
+.mes__dia{min-height:var(--toque);border:0;border-radius:var(--r-p);background:var(--superficie);color:var(--tinta);font:inherit;
+  display:grid;place-items:center;align-content:center;gap:2px;cursor:pointer}
+.mes__dia--hoje{outline:2px solid var(--acento);outline-offset:-2px}
+.ponto{width:6px;height:6px;border-radius:50%}.ponto.ponto{background:var(--acento)}
+.mes__dia i:not(.ponto){height:6px}
+
+.folha__form{display:grid;gap:var(--e3)}
+.folha label{display:grid;gap:var(--e1);font-size:var(--t-pequeno);color:var(--tinta-suave)}
+.folha input,.folha textarea{font:inherit;font-size:var(--t-corpo);color:var(--tinta);background:var(--bg);
+  border:1px solid var(--borda);border-radius:var(--r-p);padding:var(--e3);min-height:var(--toque);width:100%}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:var(--e3)}
+.btn--perigo{color:var(--alerta)}
+
+/* ---------- Etapa 3: remédios ---------- */
+.pendentes:empty{display:none}
+.pendentes{background:var(--acento-fundo);border-radius:var(--r-g);padding:var(--e4);margin-bottom:var(--e5)}
+.pend__t{margin:0 0 var(--e3);font-weight:700}
+.item--remedio{border-left:4px solid var(--acento)}
+.cartao{display:grid;gap:2px;text-align:left;width:100%;min-height:var(--toque);padding:var(--e3) var(--e4);
+  background:var(--bg);border:1px solid var(--borda);border-radius:var(--r-m);color:inherit;font:inherit;cursor:pointer}
+.dias{border:0;padding:0;margin:0}.dias legend{font-size:var(--t-pequeno);color:var(--tinta-suave);margin-bottom:var(--e1)}
+.chips{display:flex;gap:var(--e1);justify-content:space-between}
+.chip{position:relative;flex:1}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:grid;place-items:center;min-height:var(--toque);border-radius:var(--r-p);background:var(--bg);border:1px solid var(--borda);color:var(--tinta-suave);font-weight:600}
+.chip input:checked+span{background:var(--acento);border-color:transparent;color:var(--acento-sobre)}
+.chip input:focus-visible+span{outline:3px solid var(--acento);outline-offset:2px}
+.folha label.chk{display:flex;align-items:center;gap:var(--e3);font-size:var(--t-corpo);color:var(--tinta)}
+.folha label.chk input{width:24px;height:24px;min-height:0;padding:0}
+.folha{max-height:92dvh;overflow-y:auto}
+
+/* ---------- Etapa 4: humor ---------- */
+.cartao-humor{display:grid;gap:var(--e4);background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-g);padding:var(--e5);margin-bottom:var(--e5)}
+.cartao-humor label{display:grid;gap:var(--e1);font-size:var(--t-pequeno);color:var(--tinta-suave)}
+.cartao-humor textarea{font:inherit;font-size:var(--t-corpo);color:var(--tinta);background:var(--bg);border:1px solid var(--borda);border-radius:var(--r-p);padding:var(--e3);width:100%}
+.niveis{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--e2)}
+.niveis .nivel{position:relative;display:block;font-size:inherit;color:inherit}
+.nivel input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.nivel span{display:grid;justify-items:center;gap:2px;padding:var(--e3) 2px;min-height:76px;align-content:center;border:2px solid var(--borda);border-radius:var(--r-m);background:var(--bg)}
+.nivel b{font-size:1.75rem;line-height:1;font-weight:400}
+.nivel small{font-size:.7rem;color:var(--tinta-suave);text-align:center;line-height:1.2}
+.nivel input:checked+span{border-color:var(--acento);background:var(--acento-fundo)}
+.nivel input:focus-visible+span{outline:3px solid var(--acento);outline-offset:2px}
+.chips--quebra{flex-wrap:wrap;justify-content:flex-start}
+.chips--quebra .chip{flex:none}.chips--quebra .chip span{padding:0 var(--e4)}
+.sec{font-size:1.0625rem;margin:var(--e5) 0 var(--e3)}
+.seg--2{grid-template-columns:repeat(2,1fr)}
+.reg{display:flex;gap:var(--e3);align-items:flex-start;background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-m);padding:var(--e3) var(--e4)}
+.reg__e{font-size:1.75rem;line-height:1.3}.reg__c{flex:1;min-width:0;display:grid;gap:2px}.reg__c p{margin:var(--e1) 0 0}
+.barras{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--e2);height:150px;align-items:end;margin-top:var(--e3)}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.col__b{width:70%;max-width:36px;border-radius:var(--r-p) var(--r-p) 4px 4px;background:var(--acento)}
+.col__b--vazio{background:transparent;border-bottom:2px dashed var(--borda);border-radius:0}
+.col__e{font-size:1.25rem;min-height:1.5rem}
+.mes__meta{display:flex;align-items:center;gap:2px;min-height:14px;font-size:.75rem}
+.mes__dia--est{cursor:default}
+
+/* ---------- Etapa 5: trabalho + correções ---------- */
+.folha select{font:inherit;font-size:var(--t-corpo);color:var(--tinta);background:var(--bg);border:1px solid var(--borda);
+  border-radius:var(--r-p);padding:0 var(--e3);min-height:var(--toque);width:100%}
+.hlinha{display:flex;gap:var(--e2);margin-bottom:var(--e2)}
+.hlinha input{flex:1}
+.hlinha .btn{padding:0;width:var(--toque)}
+.item--trabalho{border-left:4px solid var(--borda)}
+
+/* ---------- Etapa 6: visual lavanda + módulos ---------- */
+body{background:var(--bg) radial-gradient(120% 60% at 50% -10%,var(--acento-fundo),transparent 70%) no-repeat}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rosto{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;vertical-align:-.15em}
+.reg__e,.col__e,.nivel b,.mes__meta{color:var(--acento)}
+.topo{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--e1) var(--e3)}
+.topo h2{letter-spacing:-.01em}
+.selo-offline{font-size:.75rem;font-weight:700;color:var(--acento);border:1px solid var(--acento);border-radius:99px;padding:2px 10px}
+.banner{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:var(--e3);
+  margin:0 var(--e4);padding:var(--e2) var(--e2) var(--e2) var(--e4);background:var(--acento);color:var(--acento-sobre);border-radius:var(--r-m);box-shadow:var(--sombra)}
+.banner .btn{min-height:40px;background:var(--acento-sobre);color:var(--acento);border:0}
+
+.item,.vazio,.cartao-humor,.reg,.cartao,.agora,.pendentes,.suave,.entrada{box-shadow:var(--sombra)}
+.item,.reg{border-radius:var(--r-m)}
+.item--feito{opacity:.72}
+.suave{background:var(--superficie);border:1px dashed var(--acento);border-radius:var(--r-g);padding:var(--e4);margin-top:var(--e5)}
+.suave .btn{margin-top:var(--e3);width:100%}
+
+.barra{inset:auto var(--e3) calc(var(--e3) + env(safe-area-inset-bottom,0)) var(--e3);padding:var(--e2);
+  border:1px solid var(--borda);border-radius:28px;box-shadow:var(--sombra);
+  background:color-mix(in srgb,var(--superficie) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.barra a{border-radius:20px;font-weight:600}
+.barra__novo{margin-top:-30px;border:4px solid var(--bg);box-shadow:0 8px 20px color-mix(in srgb,var(--acento) 40%,transparent)}
+#conteudo{padding-bottom:calc(112px + env(safe-area-inset-bottom,0))}
+
+.login{background:radial-gradient(90% 60% at 50% 0,var(--acento-fundo),transparent 70%)}
+.login__box{text-align:center;justify-items:center}
+.login h1{letter-spacing:-.01em}
+.marca{width:64px;height:64px;fill:none;stroke:var(--acento);stroke-width:1.6}
+.login .btn{width:100%}
+
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:var(--e3)}
+.atalho{display:grid;justify-items:start;gap:var(--e2);min-height:88px;padding:var(--e4);text-align:left;cursor:pointer;
+  background:var(--superficie);color:var(--tinta);border:1px solid var(--borda);border-radius:var(--r-g);font:inherit;font-weight:600;box-shadow:var(--sombra)}
+.atalho .ic{color:var(--acento)}
+
+.entrada{margin-top:var(--e5);background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-g);padding:0 var(--e4)}
+.entrada summary{min-height:var(--toque);display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none}
+.entrada summary::-webkit-details-marker{display:none}
+.entrada summary::after{content:"＋";margin-left:auto;color:var(--acento)}
+.entrada[open] summary::after{content:"−"}
+.entrada__form{display:flex;gap:var(--e2);margin-bottom:var(--e3)}
+.entrada__form input{flex:1;min-width:0;font:inherit;color:var(--tinta);background:var(--bg);border:1px solid var(--borda);border-radius:var(--r-p);padding:0 var(--e3);min-height:var(--toque)}
+#entrada-lista{padding-bottom:var(--e4)}#entrada-lista:empty{display:none}
+
+.cfg{display:grid;gap:var(--e2);padding:var(--e3) 0;border-top:1px solid var(--borda)}
+.cfg h4{margin:0;font-size:var(--t-pequeno);color:var(--tinta-suave);text-transform:uppercase;letter-spacing:.06em}
+.cfg .btn{width:100%}
+#config-dlg .seg{margin:0}
+@media (prefers-reduced-motion:no-preference){
+  .check::before{transition:background-color .15s,transform .15s}
+  .check:active::before{transform:scale(.88)}
+  .barra__novo{transition:transform .15s}.barra__novo:active{transform:scale(.94)}
+}
+
+/* ---------- Etapa 7: foco ---------- */
+.timer{display:grid;justify-items:center;gap:var(--e4);background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-g);padding:var(--e5);box-shadow:var(--sombra)}
+.timer__modo{margin:0;font-weight:700;color:var(--acento);text-transform:uppercase;letter-spacing:.12em;font-size:var(--t-pequeno)}
+.timer__anel{position:relative;width:min(260px,72vw);aspect-ratio:1}
+.timer__anel svg{width:100%;height:100%;fill:none;stroke-width:9;stroke-linecap:round}
+.anel__fundo{stroke:var(--acento-fundo)}.anel__prog{stroke:var(--acento)}
+.timer__tempo{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer .seg{width:100%}
+.timer__acoes{display:grid;grid-template-columns:2fr 1fr;gap:var(--e3);width:100%}
+.timer details{width:100%;box-shadow:none;margin:0}
+.entrada label{display:grid;gap:var(--e1);font-size:var(--t-pequeno);color:var(--tinta-suave)}
+.entrada input[type=number]{font:inherit;color:var(--tinta);background:var(--bg);border:1px solid var(--borda);border-radius:var(--r-p);padding:0 var(--e3);min-height:var(--toque);width:100%}
+.entrada .linha{padding-bottom:var(--e4)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2);margin-bottom:var(--e3)}
+.kpi{display:grid;justify-items:center;text-align:center;padding:var(--e3) var(--e1);background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-m)}
+.kpi strong{font-size:1.5rem;color:var(--acento);line-height:1.2}.kpi span{font-size:.75rem;color:var(--tinta-suave)}
+.prog{height:10px;border-radius:99px;background:var(--acento-fundo);overflow:hidden;margin-bottom:var(--e2)}
+.prog i{display:block;height:100%;background:var(--acento);border-radius:99px}
+.barras--sm{height:130px}
+.item--estudo{border-left:4px solid var(--acento)}
+.item--estudo.item--feito{opacity:1}
+.item--estudo.item--feito strong{text-decoration:none;color:var(--tinta)}
+.check:disabled{cursor:default;opacity:.9}
+.foco-fim{text-align:center}.foco-fim h3{font-size:1.5rem}
+
+/* ---------- Etapa 8: finanças ---------- */
+.item--conta{border-left:4px solid var(--acento)}
+.catlin{display:grid;gap:var(--e1);margin-bottom:var(--e3)}
+.catlin__t{display:flex;justify-content:space-between;gap:var(--e3)}
+.catlin p{margin:0}
+.lin{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:var(--toque);padding:var(--e2) var(--e4);text-align:left;cursor:pointer;
+  background:var(--superficie);color:var(--tinta);border:1px solid var(--borda);border-radius:var(--r-m);font:inherit}
+.lin__d{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cartao .prog{margin:var(--e2) 0}
+#fin-resumo .kpi strong{font-size:1.125rem}
+.folha .erro{margin:0}
+
+/* ---------- Etapa 9: Hoje como painel + calendário como coração ---------- */
+.painel{display:grid;grid-template-columns:1fr 1fr;gap:var(--e3);margin:var(--e4) 0 var(--e2)}
+.painel:empty{display:none}
+.painel__c{display:grid;align-content:space-between;gap:2px;min-height:104px;padding:var(--e4);text-align:left;cursor:pointer;
+  background:var(--superficie);color:var(--tinta);border:1px solid var(--borda);border-radius:var(--r-g);font:inherit;box-shadow:var(--sombra)}
+.painel__t{font-size:var(--t-pequeno);color:var(--tinta-suave);font-weight:600}
+.painel__v{font-size:1.5rem;line-height:1.2;color:var(--acento);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.painel__v .rosto{font-size:1.75rem}
+.painel__l{font-size:.8125rem;color:var(--tinta-suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.painel__c:active{transform:scale(.98)}
+.filtro{display:flex;gap:var(--e2);overflow-x:auto;padding:0 0 var(--e3);margin:0 calc(var(--e5) * -1);padding-inline:var(--e5);scrollbar-width:none}
+.filtro::-webkit-scrollbar{display:none}
+.fch{flex:none;min-height:40px;padding:0 var(--e4);border-radius:99px;border:1px solid var(--borda);background:var(--superficie);color:var(--tinta-suave);font:inherit;font-weight:600;cursor:pointer}
+.fch[aria-pressed="true"]{background:var(--acento);border-color:transparent;color:var(--acento-sobre)}
+#cal-add{width:100%;margin-top:var(--e3)}
