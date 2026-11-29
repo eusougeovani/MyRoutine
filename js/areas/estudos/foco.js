@@ -1,10 +1,11 @@
 // Foco (Lumina enxuto): cronômetro + diário de sessão + constância. Sessões são itens tipo "estudo" (aparecem no calendário).
 import { observar, criar, atualizar, remover, deleteField, salvarMood } from "../../dados.js";
 import { iso, somarDias } from "../../datas.js";
-import { NIVEIS } from "../../humor-base.js";
+import { NIVEIS, emojiDe } from "../../humor-base.js";
 import { prefs } from "../../prefs.js";
 import { listaHTML, esc } from "../../lista.js";
-import { calcular } from "./constancia.js";
+import { calcular, porMateria, resumoSemana } from "./constancia.js";
+import { musica } from "./musica.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const p2 = n => String(n).padStart(2, "0"), K = "mr.foco", C = 2 * Math.PI * 88;
@@ -30,14 +31,16 @@ function iniciar() {
   ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume?.();   // precisa nascer de um toque
   $("#foco-aviso").hidden = true; rodando = true; fimEm = Date.now() + resta;
   clearInterval(tick); tick = setInterval(passo, 250); pedirTela(); salvarEstado(); pintar();
+  if (musica.auto()) fase === "foco" ? musica.tocar() : musica.pausar();   // música só durante o foco
 }
 function pausar() {
   if (!rodando) return;
   resta = Math.max(0, fimEm - Date.now()); rodando = false; clearInterval(tick); soltarTela(); salvarEstado(); pintar();
+  if (musica.auto()) musica.pausar();
 }
 const zerar = () => { pausar(); resta = total; salvarEstado(); pintar(); };
 function passo() { fimEm - Date.now() <= 0 ? terminar() : pintar(); }
-function terminar() { rodando = false; clearInterval(tick); soltarTela(); resta = 0; salvarEstado(); pintar(); avisar(); mostrarFim(); }
+function terminar() { if (musica.auto()) musica.pausar(); rodando = false; clearInterval(tick); soltarTela(); resta = 0; salvarEstado(); pintar(); avisar(); mostrarFim(); }
 
 function avisar() {
   try {
@@ -130,6 +133,7 @@ function render() {
     <p class="muted">${c.semana} de ${meta} min nesta semana${c.seq === 0 ? ". Comece quando quiser." : "."}</p>
     <div class="barras barras--sm">${c.ultimos.map(u => `<div class="col" role="img" aria-label="${u.min} minutos"><span class="col__e">${u.min || ""}</span>
       <div class="col__b ${u.min ? "" : "col__b--vazio"}" style="height:${u.min ? Math.max(8, Math.round(u.min / max * 80)) : 6}px"></div><span class="muted">${L[u.d.getDay()]}</span></div>`).join("")}</div>`;
+  renderExtras();
   $("#foco-lista").innerHTML = listaHTML(itens.filter(i => i.data === iso(new Date()))) || `<p class="muted">Nenhuma sessão hoje ainda.</p>`;
 }
 $("#foco-lista").addEventListener("click", e => {
@@ -140,3 +144,23 @@ export function iniciarFoco() {
   off = observar(iso(somarDias(new Date(), -60)), iso(new Date()), x => { itens = x.filter(i => i.tipo === "estudo"); render(); });
 }
 export function pararFoco() { off?.(); itens = []; }
+
+/* ---------- Resumo da semana + desempenho por assunto ---------- */
+let ultimoTexto = "";
+function renderExtras() {
+  const s = resumoSemana(itens), dif = s.min - s.anterior; ultimoTexto = s.texto;
+  $("#foco-semana").innerHTML = `<div class="kpis"><div class="kpi"><strong>${s.min}</strong><span>min na semana</span></div>
+    <div class="kpi"><strong>${s.dias}</strong><span>${s.dias === 1 ? "dia estudado" : "dias estudados"}</span></div>
+    <div class="kpi"><strong>${dif > 0 ? "+" + dif : dif}</strong><span>min vs. semana passada</span></div></div>
+    <p class="muted">${s.materia ? `Mais estudado: ${esc(s.materia.nome)} (${s.materia.min} min). ` : ""}${s.melhor ? `Melhor dia: ${s.melhor.nome} (${s.melhor.min} min).` : "Ainda sem sessões nesta semana."}</p>
+    <button class="btn btn--fantasma" id="foco-copiar">Copiar resumo</button>`;
+  const ms = porMateria(itens, 30), max = Math.max(1, ...ms.map(m => m.min));
+  $("#foco-materias").innerHTML = ms.length ? ms.map(m => `<div class="catlin"><div class="catlin__t"><strong>${esc(m.nome)}</strong><span>${m.min} min</span></div>
+    <div class="prog"><i style="width:${Math.round(m.min / max * 100)}%"></i></div>
+    <p class="muted">${m.n} ${m.n === 1 ? "sessão" : "sessões"}${m.humor ? ` · sentiu-se ${emojiDe(m.humor)}` : ""}</p></div>`).join("")
+    : `<p class="muted">Registre sessões com um assunto para ver aqui.</p>`;
+}
+$("#foco-semana").addEventListener("click", async e => {
+  const b = e.target.closest("#foco-copiar"); if (!b) return;
+  try { await navigator.clipboard.writeText(ultimoTexto); b.textContent = "Copiado"; } catch { b.textContent = "Não foi possível copiar"; }
+});

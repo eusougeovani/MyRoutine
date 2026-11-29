@@ -249,3 +249,14 @@ body{background:var(--bg) radial-gradient(120% 60% at 50% -10%,var(--acento-fund
 .fch{flex:none;min-height:40px;padding:0 var(--e4);border-radius:99px;border:1px solid var(--borda);background:var(--superficie);color:var(--tinta-suave);font:inherit;font-weight:600;cursor:pointer}
 .fch[aria-pressed="true"]{background:var(--acento);border-color:transparent;color:var(--acento-sobre)}
 #cal-add{width:100%;margin-top:var(--e3)}
+
+/* ---------- Etapa 10: música ---------- */
+.musica{display:grid;gap:var(--e3);margin:var(--e4) 0;padding:var(--e4);background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-g);box-shadow:var(--sombra)}
+.musica__topo{display:flex;align-items:center;justify-content:space-between;gap:var(--e3)}
+.musica__t{min-width:0;display:grid}.musica__t strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.musica__bt{display:flex;gap:var(--e2)}
+.musica .btn--icone{display:grid;place-items:center;width:var(--toque)}
+.vol{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--e3);font-size:var(--t-pequeno);color:var(--tinta-suave)}
+input[type=range]{accent-color:var(--acento);width:100%}
+.musica .chk{display:flex;align-items:center;gap:var(--e3)}
+.musica .chk input{width:24px;height:24px;accent-color:var(--acento)}
