@@ -1,11 +1,23 @@
 {
   "appName": "My Routine",
   "musica": [
-     { "titulo": "A Peaceful Summer Day", "arquivo": "audio/foco-01.mp3" },
-     { "titulo": "e l i ツ", "arquivo": "audio/foco-02.mp3" },
-     { "titulo": "Soft Pastel Flowers", "arquivo": "audio/foco-03.mp3" },
-     { "titulo": "Coffee & Beats", "arquivo": "audio/foco-04.m4a" },
-     { "titulo": "Raining in Osaka", "arquivo": "audio/foco-05.mp3" },
-     { "titulo": "Underwater Ambience", "arquivo": "audio/foco-06.m4a" }
+     { "titulo": "Okami | Prologue", "arquivo": "audio/okami-19.mp3" },
+     { "titulo": "Okami | Great Divine Intervention", "arquivo": "audio/okami-50.mp3" },
+     { "titulo": "Okami | Amaterasu Returns", "arquivo": "audio/okami-59.mp3" },
+     { "titulo": "Okami | Title Call", "arquivo": "audio/okami-62.mp3" },
+     { "titulo": "Okami | Conversing with a God", "arquivo": "audio/okami-71.mp3" },
+     { "titulo": "Okami | Ominous Feelings", "arquivo": "audio/okami-75.mp3" },
+     { "titulo": "Okami | Mr. Orange's Flower Dance", "arquivo": "audio/okami-76.mp3" },
+     { "titulo": "Okami | Victorious Roar", "arquivo": "audio/okami-85.mp3" },
+     { "titulo": "Okami | To the Celestial Plain", "arquivo": "audio/okami-88.mp3" },
+     { "titulo": "Okami | Chun's Theme", "arquivo": "audio/okami-89.mp3" },
+     { "titulo": "Okami | Celestial Brush", "arquivo": "audio/okami-90.mp3" },
+     { "titulo": "Okami | The Real Sakuya Pt. 1", "arquivo": "audio/okami-99.mp3" },
+     { "titulo": "Okami | The Curse", "arquivo": "audio/okami-100.mp3" },
+     { "titulo": "Samurai X | [19] OST 1", "arquivo": "audio/samurai-19.mp3" },
+     { "titulo": "Samurai X | [20] OST 1", "arquivo": "audio/samurai-20.mp3" },
+     { "titulo": "Samurai X | [21] OST 1", "arquivo": "audio/samurai-21.mp3" },
+     { "titulo": "Samurai X | [48] OST 2", "arquivo": "audio/samurai-48.mp3" },
+     { "titulo": "Samurai X | [71] OST 4", "arquivo": "audio/samurai-71.mp3" }
    ]
 }
