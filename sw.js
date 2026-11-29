@@ -1,10 +1,10 @@
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v10";
 const CACHE = `rotina-${CACHE_VERSION}`;
 const SHELL = [
   "./", "index.html", "config.json", "manifest.webmanifest",
   "css/tokens.css", "css/app.css",
   "js/app.js", "js/firebase.js", "js/firebase-config.js",
-  "js/agenda.js", "js/meds.js", "js/areas/financas/fin.js", "js/areas/financas/fin-base.js", "js/areas/estudos/foco.js", "js/areas/estudos/constancia.js", "js/dashboard.js", "js/prefs.js", "js/config-ui.js", "js/pendencias.js", "js/pwa.js", "js/trabalho.js", "js/humor.js", "js/humor-base.js", "js/meds-ui.js", "js/scheduler.js", "js/dados.js", "js/datas.js", "js/lista.js",
+  "js/agenda.js", "js/meds.js", "js/areas/financas/fin.js", "js/areas/financas/fin-base.js", "js/areas/estudos/foco.js", "js/areas/estudos/constancia.js", "js/dashboard.js", "js/areas/estudos/musica.js", "js/prefs.js", "js/config-ui.js", "js/pendencias.js", "js/pwa.js", "js/trabalho.js", "js/humor.js", "js/humor-base.js", "js/meds-ui.js", "js/scheduler.js", "js/dados.js", "js/datas.js", "js/lista.js",
   "icons/icon-192.png", "icons/icon-512.png"
 ];
 
@@ -21,7 +21,7 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || req.headers.has("range")) return;   // áudio usa pedidos parciais: vai direto à rede
   // Firebase, Google e gstatic passam direto (o Firestore tem seu próprio cache offline)
   if (url.origin !== location.origin) return;
 

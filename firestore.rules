@@ -70,6 +70,36 @@ service cloud.firestore {
         && (!('nota' in d) || (d.nota is string && d.nota.size() <= 300));
     }
 
+    // ---------- Finanças (valores em centavos) ----------
+    function opcTexto(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
+    function finValido(d) {
+      return d.keys().hasOnly(['tipo', 'valor', 'cat', 'desc', 'data', 'ref', 'criadoEm'])
+        && d.keys().hasAll(['tipo', 'valor', 'data'])
+        && d.tipo in ['entrada', 'saida']
+        && d.valor is int && d.valor > 0 && d.valor <= 1000000000
+        && dataOk(d.data) && opcTexto(d, 'cat', 20) && opcTexto(d, 'desc', 80) && opcTexto(d, 'ref', 80);
+    }
+    function contaValida(d) {
+      return d.keys().hasOnly(['titulo', 'valor', 'sentido', 'cat', 'repete', 'dia', 'data', 'inicio', 'ativo', 'criadoEm'])
+        && d.keys().hasAll(['titulo', 'valor', 'sentido', 'repete'])
+        && textoOk(d.titulo, 80)
+        && d.valor is int && d.valor > 0 && d.valor <= 1000000000
+        && d.sentido in ['pagar', 'receber']
+        && d.repete is bool
+        && opcTexto(d, 'cat', 20)
+        && (!('dia' in d) || (d.dia is int && d.dia >= 1 && d.dia <= 31))
+        && (!('data' in d) || d.data == null || dataOk(d.data))
+        && (!('inicio' in d) || d.inicio == null || dataOk(d.inicio))
+        && (!('ativo' in d) || d.ativo is bool);
+    }
+    function metaValida(d) {
+      return d.keys().hasOnly(['nome', 'alvo', 'guardado', 'criadoEm'])
+        && d.keys().hasAll(['nome', 'alvo', 'guardado'])
+        && textoOk(d.nome, 60)
+        && d.alvo is int && d.alvo > 0 && d.alvo <= 1000000000
+        && d.guardado is int && d.guardado >= 0 && d.guardado <= 1000000000;
+    }
+
     match /users/{uid}/items/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && itemValido(request.resource.data);
@@ -88,6 +118,27 @@ service cloud.firestore {
     match /users/{uid}/moods/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && moodValido(request.resource.data);
+    }
+
+    match /users/{uid}/fin/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && finValido(request.resource.data);
+    }
+
+    match /users/{uid}/contas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && contaValida(request.resource.data);
+    }
+
+    match /users/{uid}/metas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && metaValida(request.resource.data);
+    }
+
+    match /users/{uid}/fincfg/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && id == 'orcamento'
+        && request.resource.data.keys().hasOnly(['limites']) && request.resource.data.limites is map;
     }
   }
 }

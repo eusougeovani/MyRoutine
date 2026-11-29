@@ -119,7 +119,19 @@
         <details class="entrada"><summary>Personalizar tempos</summary>
           <div class="linha"><label>Foco (min)<input type="number" id="foco-min" min="1" max="180"></label><label>Pausa (min)<input type="number" id="foco-min-p" min="1" max="60"></label></div></details>
       </div>
+      <div id="musica" class="musica" hidden>
+        <div class="musica__topo">
+          <div class="musica__t"><span class="muted">Música</span><strong id="musica-titulo">—</strong></div>
+          <div class="musica__bt"><button class="btn btn--icone" id="musica-ant" aria-label="Faixa anterior"></button>
+            <button class="btn btn--primario btn--icone" id="musica-tocar" aria-label="Tocar"></button>
+            <button class="btn btn--icone" id="musica-prox" aria-label="Próxima faixa"></button></div>
+        </div>
+        <label class="vol">Volume<input type="range" id="musica-vol" min="0" max="100" aria-label="Volume"></label>
+        <label class="chk"><input type="checkbox" id="musica-auto"> Tocar junto com o foco</label>
+      </div>
       <h3 class="sec">Constância</h3><div id="foco-const"></div>
+      <h3 class="sec">Sua semana</h3><div id="foco-semana"></div>
+      <h3 class="sec">Por assunto · 30 dias</h3><div id="foco-materias"></div>
       <h3 class="sec">Hoje</h3><div id="foco-lista"></div>
       <button class="btn" id="foco-manual">Registrar uma sessão</button>
     </section>
