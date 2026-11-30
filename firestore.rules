@@ -72,33 +72,6 @@ service cloud.firestore {
 
     // ---------- Finanças (valores em centavos) ----------
     function opcTexto(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
-    function finValido(d) {
-      return d.keys().hasOnly(['tipo', 'valor', 'cat', 'desc', 'data', 'ref', 'criadoEm'])
-        && d.keys().hasAll(['tipo', 'valor', 'data'])
-        && d.tipo in ['entrada', 'saida']
-        && d.valor is int && d.valor > 0 && d.valor <= 1000000000
-        && dataOk(d.data) && opcTexto(d, 'cat', 20) && opcTexto(d, 'desc', 80) && opcTexto(d, 'ref', 80);
-    }
-    function contaValida(d) {
-      return d.keys().hasOnly(['titulo', 'valor', 'sentido', 'cat', 'repete', 'dia', 'data', 'inicio', 'ativo', 'criadoEm'])
-        && d.keys().hasAll(['titulo', 'valor', 'sentido', 'repete'])
-        && textoOk(d.titulo, 80)
-        && d.valor is int && d.valor > 0 && d.valor <= 1000000000
-        && d.sentido in ['pagar', 'receber']
-        && d.repete is bool
-        && opcTexto(d, 'cat', 20)
-        && (!('dia' in d) || (d.dia is int && d.dia >= 1 && d.dia <= 31))
-        && (!('data' in d) || d.data == null || dataOk(d.data))
-        && (!('inicio' in d) || d.inicio == null || dataOk(d.inicio))
-        && (!('ativo' in d) || d.ativo is bool);
-    }
-    function metaValida(d) {
-      return d.keys().hasOnly(['nome', 'alvo', 'guardado', 'criadoEm'])
-        && d.keys().hasAll(['nome', 'alvo', 'guardado'])
-        && textoOk(d.nome, 60)
-        && d.alvo is int && d.alvo > 0 && d.alvo <= 1000000000
-        && d.guardado is int && d.guardado >= 0 && d.guardado <= 1000000000;
-    }
 
     // ---------- Cartões (baralhos, revisão, estatística do dia) ----------
     function numOk(d, k, a, b) { return !(k in d) || (d[k] is int && d[k] >= a && d[k] <= b); }
@@ -121,6 +94,59 @@ service cloud.firestore {
         && numOk(d, 'rev', 0, 1000000) && numOk(d, 'ok', 0, 1000000) && numOk(d, 'novos', 0, 1000000);
     }
 
+    // ---------- Finanças (valores em centavos) ----------
+    function dataNula(d, k) { return !(k in d) || d[k] == null || dataOk(d[k]); }
+    function intNulo(d, k, a, b) { return !(k in d) || d[k] == null || (d[k] is int && d[k] >= a && d[k] <= b); }
+    function fcontaValida(d) {
+      return d.keys().hasOnly(['nome', 'tipo', 'saldoInicial', 'saldo', 'ativa', 'criadoEm'])
+        && d.keys().hasAll(['nome', 'tipo', 'saldo'])
+        && textoOk(d.nome, 60) && d.tipo in ['corrente', 'poupanca', 'carteira', 'investimento']
+        && d.saldo is int && d.saldo >= -1000000000000 && d.saldo <= 1000000000000
+        && intNulo(d, 'saldoInicial', -1000000000000, 1000000000000)
+        && (!('ativa' in d) || d.ativa is bool);
+    }
+    function fcartaoValido(d) {
+      return d.keys().hasOnly(['nome', 'limite', 'fechamento', 'vencimento', 'ativo', 'criadoEm'])
+        && d.keys().hasAll(['nome', 'fechamento', 'vencimento'])
+        && textoOk(d.nome, 60)
+        && d.fechamento is int && d.fechamento >= 1 && d.fechamento <= 28
+        && d.vencimento is int && d.vencimento >= 1 && d.vencimento <= 31
+        && intNulo(d, 'limite', 0, 1000000000000)
+        && (!('ativo' in d) || d.ativo is bool);
+    }
+    function fmovValido(d) {
+      return d.keys().hasOnly(['tipo', 'valor', 'data', 'conta', 'destino', 'cartao', 'cat', 'desc', 'fatura', 'parcela', 'de', 'grupo', 'ref', 'pagaFat', 'pagoEm', 'criadoEm'])
+        && d.keys().hasAll(['tipo', 'valor', 'data'])
+        && d.tipo in ['entrada', 'saida', 'transf']
+        && d.valor is int && d.valor > 0 && d.valor <= 10000000000
+        && dataOk(d.data) && dataNula(d, 'pagoEm')
+        && opcTexto(d, 'conta', 40) && opcTexto(d, 'destino', 40) && opcTexto(d, 'cartao', 40) && opcTexto(d, 'cat', 20)
+        && opcTexto(d, 'desc', 80) && opcTexto(d, 'fatura', 7) && opcTexto(d, 'grupo', 20) && opcTexto(d, 'ref', 100) && opcTexto(d, 'pagaFat', 100)
+        && numOk(d, 'parcela', 1, 60) && numOk(d, 'de', 1, 60);
+    }
+    function frecValida(d) {
+      return d.keys().hasOnly(['titulo', 'valor', 'sentido', 'cat', 'freq', 'dia', 'dow', 'inicio', 'data', 'ativo', 'criadoEm'])
+        && d.keys().hasAll(['titulo', 'valor', 'sentido', 'freq'])
+        && textoOk(d.titulo, 80) && d.valor is int && d.valor > 0 && d.valor <= 10000000000
+        && d.sentido in ['pagar', 'receber'] && d.freq in ['unica', 'mensal', 'semanal', 'anual']
+        && opcTexto(d, 'cat', 20) && intNulo(d, 'dia', 1, 31) && intNulo(d, 'dow', 0, 6) && dataNula(d, 'inicio') && dataNula(d, 'data')
+        && (!('ativo' in d) || d.ativo is bool);
+    }
+    function ffaturaValida(d) {
+      return d.keys().hasOnly(['cartao', 'mes', 'total', 'pagaEm', 'valorPago'])
+        && d.keys().hasAll(['cartao', 'mes', 'total'])
+        && textoOk(d.cartao, 40) && d.mes is string && d.mes.size() == 7
+        && d.total is int && d.total >= -10000000000 && d.total <= 10000000000
+        && dataNula(d, 'pagaEm') && intNulo(d, 'valorPago', 0, 10000000000);
+    }
+    function fmetaValida(d) {
+      return d.keys().hasOnly(['nome', 'alvo', 'guardado', 'criadoEm'])
+        && d.keys().hasAll(['nome', 'alvo', 'guardado'])
+        && textoOk(d.nome, 60)
+        && d.alvo is int && d.alvo >= 0 && d.alvo <= 1000000000000
+        && d.guardado is int && d.guardado >= 0 && d.guardado <= 1000000000000;
+    }
+
     match /users/{uid}/items/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && itemValido(request.resource.data);
@@ -141,25 +167,43 @@ service cloud.firestore {
       allow create, update: if dono(uid) && moodValido(request.resource.data);
     }
 
-    match /users/{uid}/fin/{id} {
-      allow read, delete: if dono(uid);
-      allow create, update: if dono(uid) && finValido(request.resource.data);
-    }
 
-    match /users/{uid}/contas/{id} {
-      allow read, delete: if dono(uid);
-      allow create, update: if dono(uid) && contaValida(request.resource.data);
-    }
 
-    match /users/{uid}/metas/{id} {
-      allow read, delete: if dono(uid);
-      allow create, update: if dono(uid) && metaValida(request.resource.data);
-    }
 
     match /users/{uid}/fincfg/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && id == 'orcamento'
         && request.resource.data.keys().hasOnly(['limites']) && request.resource.data.limites is map;
+    }
+
+    match /users/{uid}/fcontas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && fcontaValida(request.resource.data);
+    }
+
+    match /users/{uid}/fcartoes/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && fcartaoValido(request.resource.data);
+    }
+
+    match /users/{uid}/fmov/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && fmovValido(request.resource.data);
+    }
+
+    match /users/{uid}/frec/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && frecValida(request.resource.data);
+    }
+
+    match /users/{uid}/ffaturas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && ffaturaValida(request.resource.data);
+    }
+
+    match /users/{uid}/fmetas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && fmetaValida(request.resource.data);
     }
 
     match /users/{uid}/decks/{id} {

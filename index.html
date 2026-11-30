@@ -146,33 +146,65 @@
       </div>
     </section>
     <section data-view="financas" hidden>
-      <div class="cal-nav">
-        <button class="btn btn--icone" id="fin-ant" aria-label="Mês anterior">‹</button>
-        <button class="cal-rotulo" id="fin-rotulo" aria-label="Voltar para o mês atual"></button>
-        <button class="btn btn--icone" id="fin-prox" aria-label="Próximo mês">›</button>
+      <div class="seg seg--4" role="group" aria-label="Finanças"><button data-fa="resumo">Resumo</button><button data-fa="contas">Contas</button><button data-fa="cartoes">Cartões</button><button data-fa="guardados">Guardados</button></div>
+      <div id="fa-resumo">
+        <div class="cal-nav">
+          <button class="btn btn--icone" id="fin-ant" aria-label="Mês anterior">‹</button>
+          <button class="cal-rotulo" id="fin-rotulo" aria-label="Voltar para o mês atual"></button>
+          <button class="btn btn--icone" id="fin-prox" aria-label="Próximo mês">›</button>
+        </div>
+        <div id="fin-resumo" class="kpis"></div><p id="fin-poup" class="muted"></p>
+        <button class="btn btn--primario" id="fin-lancar">Lançar gasto ou entrada</button>
+        <h3 class="sec">A pagar e a receber</h3><div id="fin-contas"></div>
+        <h3 class="sec">Por categoria</h3><div id="fin-cats"></div>
+        <button class="btn btn--fantasma" id="fin-orc">Definir limites</button>
+        <h3 class="sec">Lançamentos</h3><div id="fin-lista"></div>
       </div>
-      <div id="fin-resumo" class="kpis"></div>
-      <button class="btn btn--primario" id="fin-lancar">Lançar gasto ou entrada</button>
-      <h3 class="sec">Contas do mês</h3><div id="fin-contas"></div>
-      <button class="btn btn--fantasma" id="fin-nova-conta">Adicionar conta</button>
-      <h3 class="sec">Por categoria</h3><div id="fin-cats"></div>
-      <button class="btn btn--fantasma" id="fin-orc">Definir limites</button>
-      <h3 class="sec">Metas</h3><div id="fin-metas" class="itens"></div>
-      <button class="btn btn--fantasma" id="fin-nova-meta">Nova meta</button>
-      <h3 class="sec">Lançamentos</h3><div id="fin-lista"></div>
+      <div id="fa-contas" hidden>
+        <div id="fin-saldos"></div>
+        <div class="fin-acoes"><button class="btn btn--primario" id="fin-nova-conta">Nova conta</button><button class="btn" id="fin-transf">Transferir</button></div>
+        <h3 class="sec">Contas fixas e recorrentes</h3><div id="fin-fixas"></div>
+        <button class="btn btn--fantasma" id="fin-nova-fixa">Adicionar conta fixa</button>
+      </div>
+      <div id="fa-cartoes" hidden>
+        <div id="fin-cartoes" class="itens"></div>
+        <div class="fin-acoes"><button class="btn btn--primario" id="fin-novo-cartao">Novo cartão</button><button class="btn" id="fin-compra">Compra no cartão</button></div>
+      </div>
+      <div id="fa-guardados" hidden>
+        <div id="fin-metas" class="itens"></div>
+        <button class="btn btn--primario" id="fin-nova-meta">Novo guardado</button>
+      </div>
     </section>
     <section data-view="mais" hidden>
       <div class="lista">
         <p id="usuario-info" class="muted"></p>
+        <h3 class="sec sec--0">Áreas</h3>
         <div class="atalhos">
-          <button class="atalho" id="btn-trabalho" data-modulo="trabalho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Trabalho</button>
-          <button class="atalho" id="btn-meds" data-modulo="remedios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.2 14.8l5.6-5.6"/></svg>Remédios</button>
-          <button class="atalho" id="btn-estudos" data-modulo="estudos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>Estudos</button>
-          <button class="atalho" id="btn-financas" data-modulo="financas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>Finanças</button>
-          <button class="atalho" id="btn-config"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Configurações</button>
+          <button class="atalho" data-area="estudos" data-nome="Estudos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10.5V15c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/></svg><span>Estudos</span><small class="atalho__s"></small></button>
+          <button class="atalho" data-area="financas" data-nome="Finanças"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Finanças</span><small class="atalho__s"></small></button>
+          <button class="atalho" data-area="trabalho" data-nome="Trabalho"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Trabalho</span><small class="atalho__s"></small></button>
+          <button class="atalho" data-area="remedios" data-nome="Remédios"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.2 14.8l5.6-5.6"/></svg><span>Remédios</span><small class="atalho__s"></small></button>
+        </div>
+        <h3 class="sec">Rápido</h3>
+        <div class="atalhos">
+          <button class="atalho" id="mais-humor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14q3.5 3 7 0"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg><span>Registrar humor</span></button>
+          <button class="atalho" id="mais-tarefa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova tarefa</span></button>
+          <button class="atalho" id="mais-depois"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/></svg><span>Para depois</span></button>
+          <button class="atalho" id="mais-cal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendário</span></button>
+        </div>
+        <h3 class="sec">Ajustes rápidos</h3>
+        <div class="vazio ajustes">
+          <p class="muted">Tamanho do texto</p>
+          <div class="seg" role="group" aria-label="Tamanho do texto"><button data-qtexto="m">Normal</button><button data-qtexto="g">Grande</button><button data-qtexto="gg">Maior</button></div>
+          <div class="ajustes__t"><button class="fch" id="q-suave" aria-pressed="false">Cores suaves</button><button class="fch" id="q-calmo" aria-pressed="false">Menos animações</button></div>
         </div>
         <div id="cartao-avisos" class="vazio" hidden><p><strong>Avisos</strong></p><p id="avisos-status" class="muted"></p>
           <button id="btn-avisos" class="btn">Ativar avisos neste aparelho</button></div>
+        <h3 class="sec">App</h3>
+        <div class="atalhos">
+          <button class="atalho" id="btn-config"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Configurações</span></button>
+          <button class="atalho" id="btn-instalar" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span>Instalar o app</span></button>
+        </div>
         <button id="btn-sair" class="btn btn--fantasma">Sair da conta</button>
       </div>
     </section>
@@ -256,32 +288,89 @@
     <div id="foco-fim-acoes" class="folha__form"></div>
   </dialog>
 
-  <dialog id="lanc-dlg" class="folha"><form id="lanc-form" class="folha__form">
-    <h3 id="lanc-h">Novo lançamento</h3>
-    <div class="seg seg--2" role="group" aria-label="Tipo"><button type="button" data-sent="saida">Saiu</button><button type="button" data-sent="entrada">Entrou</button></div>
-    <label>Valor (R$)<input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" required></label>
-    <p id="lanc-erro" class="erro" role="alert" hidden>Digite um valor maior que zero.</p>
-    <fieldset class="dias"><legend>Categoria</legend><div id="lanc-cats" class="chips chips--quebra"></div></fieldset>
+
+
+  <dialog id="mov-dlg" class="folha"><form id="mov-form" class="folha__form">
+    <h3 id="mov-h">Novo lançamento</h3>
+    <div class="seg" role="group" aria-label="Tipo"><button type="button" data-mt="saida">Saiu</button><button type="button" data-mt="entrada">Entrou</button><button type="button" data-mt="transf">Transferir</button></div>
+    <label>Valor (R$)<input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+    <label><span id="mov-forma-t">Pagou com</span><select name="forma"></select></label>
+    <label id="mov-destino-l" hidden>Para<select name="destino"></select></label>
+    <label id="mov-parc-l" hidden>Parcelas<input name="parc" type="number" min="1" max="24" value="1"></label>
+    <fieldset class="dias" id="mov-cats-f"><legend>Categoria</legend><div id="mov-cats" class="chips chips--quebra"></div></fieldset>
     <label>Descrição (opcional)<input name="desc" maxlength="80" autocomplete="off"></label>
     <label>Dia<input type="date" name="data" required></label>
+    <p id="mov-erro" class="erro" role="alert" hidden></p>
     <button class="btn btn--primario" type="submit">Salvar</button>
-    <button class="btn btn--fantasma" type="button" id="lanc-cancelar">Cancelar</button>
-    <button class="btn btn--perigo" type="button" id="lanc-excluir" hidden>Excluir</button>
+    <button class="btn btn--fantasma" type="button" id="mov-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="mov-excluir" hidden>Excluir</button>
   </form></dialog>
 
-  <dialog id="conta-dlg" class="folha"><form id="conta-form" class="folha__form">
-    <h3 id="conta-h">Nova conta</h3>
-    <div class="seg seg--2" role="group" aria-label="Tipo da conta"><button type="button" data-sentc="pagar">A pagar</button><button type="button" data-sentc="receber">A receber</button></div>
-    <label>Nome<input name="titulo" required maxlength="80" autocomplete="off" placeholder="ex.: Internet"></label>
-    <label>Valor (R$)<input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" required></label>
-    <p id="conta-erro" class="erro" role="alert" hidden>Digite um valor maior que zero.</p>
-    <label>Vence em<input type="date" name="data" required></label>
-    <label class="chk"><input type="checkbox" name="repete" checked> Repetir todo mês</label>
-    <label>Categoria<select name="cat" id="conta-cat"></select></label>
-    <label class="chk"><input type="checkbox" name="ativo" checked> Lembrar desta conta</label>
+  <dialog id="cb-dlg" class="folha"><form id="cb-form" class="folha__form">
+    <h3 id="cb-h">Nova conta</h3>
+    <label>Nome<input name="nome" required maxlength="60" autocomplete="off" placeholder="ex.: Conta do banco"></label>
+    <label>Tipo<select name="tipo"><option value="corrente">Conta corrente</option><option value="poupanca">Poupança</option><option value="carteira">Carteira (dinheiro)</option><option value="investimento">Investimento</option></select></label>
+    <label id="cb-saldo-l">Saldo de hoje (R$)<input name="saldo" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+    <p id="cb-info" class="muted" hidden></p>
     <button class="btn btn--primario" type="submit">Salvar</button>
-    <button class="btn btn--fantasma" type="button" id="conta-cancelar">Cancelar</button>
-    <button class="btn btn--perigo" type="button" id="conta-excluir" hidden>Excluir</button>
+    <button class="btn btn--fantasma" type="button" id="cb-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="cb-arquivar" hidden>Arquivar conta</button>
+  </form></dialog>
+
+  <dialog id="cr-dlg" class="folha"><form id="cr-form" class="folha__form">
+    <h3 id="cr-h">Novo cartão</h3>
+    <label>Nome<input name="nome" required maxlength="60" autocomplete="off" placeholder="ex.: Cartão roxo"></label>
+    <label>Limite (R$, opcional)<input name="limite" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+    <div class="linha"><label>Fecha no dia<input name="fechamento" type="number" min="1" max="28" required></label><label>Vence no dia<input name="vencimento" type="number" min="1" max="31" required></label></div>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn btn--fantasma" type="button" id="cr-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="cr-arquivar" hidden>Arquivar cartão</button>
+  </form></dialog>
+
+  <dialog id="fat-dlg" class="folha">
+    <h3 id="fat-h"></h3>
+    <div class="cal-nav"><button class="btn btn--icone" id="fat-ant" aria-label="Fatura anterior">‹</button><span id="fat-mes" class="cal-rotulo"></span><button class="btn btn--icone" id="fat-prox" aria-label="Próxima fatura">›</button></div>
+    <div class="kpis kpis--2"><div class="kpi"><strong id="fat-total"></strong><span>total da fatura</span></div><div class="kpi"><strong id="fat-status"></strong><span>situação</span></div></div>
+    <div id="fat-lista" class="itens"></div>
+    <button class="btn btn--primario" id="fat-pagar">Pagar fatura</button>
+    <button class="btn" id="fat-desfazer" hidden>Desfazer pagamento</button>
+    <button class="btn btn--fantasma" id="fat-editar">Editar cartão</button>
+    <button class="btn btn--fantasma" id="fat-fechar">Fechar</button>
+  </dialog>
+
+  <dialog id="pg-dlg" class="folha"><form id="pg-form" class="folha__form">
+    <h3 id="pg-h"></h3><p id="pg-sub" class="muted"></p>
+    <label>Valor (R$)<input name="valor" inputmode="decimal" autocomplete="off"></label>
+    <label>Data do pagamento<input type="date" name="data" required></label>
+    <label>Conta<select name="conta"></select></label>
+    <p id="pg-erro" class="erro" role="alert" hidden>Digite um valor maior que zero.</p>
+    <button class="btn btn--primario" type="submit">Confirmar</button>
+    <button class="btn btn--fantasma" type="button" id="pg-cancelar">Cancelar</button>
+  </form></dialog>
+
+  <dialog id="rec-dlg" class="folha"><form id="rec-form" class="folha__form">
+    <h3 id="rec-h">Nova conta fixa</h3>
+    <div class="seg seg--2" role="group" aria-label="Tipo da conta"><button type="button" data-rs="pagar">A pagar</button><button type="button" data-rs="receber">A receber</button></div>
+    <label>Nome<input name="titulo" required maxlength="80" autocomplete="off" placeholder="ex.: Internet"></label>
+    <label>Valor (R$)<input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+    <label>Repete<select name="freq"><option value="mensal">Todo mês</option><option value="semanal">Toda semana</option><option value="anual">Todo ano</option><option value="unica">Não repete</option></select></label>
+    <label><span id="rec-data-t">Primeiro vencimento</span><input type="date" name="data" required></label>
+    <label>Categoria<select name="cat" id="rec-cat"></select></label>
+    <label class="chk"><input type="checkbox" name="ativo" checked> Lembrar desta conta</label>
+    <p id="rec-erro" class="erro" role="alert" hidden>Digite um valor maior que zero.</p>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn btn--fantasma" type="button" id="rec-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="rec-excluir" hidden>Excluir</button>
+  </form></dialog>
+
+  <dialog id="meta-dlg" class="folha"><form id="meta-form" class="folha__form">
+    <h3>Guardado</h3>
+    <label>Nome<input name="nome" required maxlength="60" autocomplete="off" placeholder="ex.: Viagem"></label>
+    <label>Meta (R$, opcional)<input name="alvo" inputmode="decimal" placeholder="Sem meta" autocomplete="off"></label>
+    <label>Quanto já guardou (R$)<input name="guardado" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn btn--fantasma" type="button" id="meta-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="meta-excluir" hidden>Excluir</button>
   </form></dialog>
 
   <dialog id="orc-dlg" class="folha"><form id="orc-form" class="folha__form">
@@ -291,16 +380,6 @@
     <button class="btn btn--fantasma" type="button" id="orc-cancelar">Cancelar</button>
   </form></dialog>
 
-  <dialog id="meta-dlg" class="folha"><form id="meta-form" class="folha__form">
-    <h3>Meta</h3>
-    <label>Nome<input name="nome" required maxlength="60" autocomplete="off" placeholder="ex.: Viagem"></label>
-    <label>Quanto quer juntar (R$)<input name="alvo" inputmode="decimal" placeholder="0,00" autocomplete="off" required></label>
-    <p id="meta-erro" class="erro" role="alert" hidden>Digite um valor maior que zero.</p>
-    <label>Quanto já guardou (R$)<input name="guardado" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
-    <button class="btn btn--primario" type="submit">Salvar</button>
-    <button class="btn btn--fantasma" type="button" id="meta-cancelar">Cancelar</button>
-    <button class="btn btn--perigo" type="button" id="meta-excluir" hidden>Excluir</button>
-  </form></dialog>
 
   <dialog id="fc-estudo" class="folha fc-estudo">
     <div class="fc-topo"><span id="fc-prog" class="muted"></span><button class="btn btn--fantasma" id="fc-sair">Sair</button></div>
