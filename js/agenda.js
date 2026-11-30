@@ -1,8 +1,8 @@
-import { observar, criar, atualizar, remover, deleteField, observarMeds, observarLogs, marcarTomado, observarMoods, observarContas, observarFin, pagarConta, contarCartoes } from "./dados.js";
+import { observar, criar, atualizar, remover, deleteField, observarMeds, observarLogs, marcarTomado, observarMoods, observarRec, observarMov, observarCartoesFin, observarFaturas, contarCartoes } from "./dados.js";
 import { humorPorDia } from "./humor-base.js";
 import { ocorrencias } from "./meds.js";
 import { setMeds, abrirMed } from "./meds-ui.js";
-import { ocorrenciasContas } from "./areas/financas/fin-base.js";
+import { ocorrenciasRec, ocorrenciasFaturas, somarMes } from "./areas/financas/fin-base.js";
 import { renderPainel } from "./dashboard.js";
 import { prefs } from "./prefs.js";
 import { iso, deIso, somarDias, inicioSemana, fmt } from "./datas.js";
@@ -12,18 +12,19 @@ const $ = (s, r = document) => r.querySelector(s);
 const cache = new Map();                       // id -> item (para editar)
 let estado = { modo: "dia", ref: new Date() };
 let offHoje, offCal, offMeds, offLH, offLC, offMC, offCT, offFH, offFC, offMH, moodsHoje = [], moodsCal = [], relogio, itensHoje = [], itensCal = [];
-let meds = [], logsHoje = [], logsCal = [], gancho = () => {}, opcoes = { meds: true, humor: true, fin: false }, contas = [], finHoje = [], finCal = [];
+let meds = [], logsHoje = [], logsCal = [], gancho = () => {}, opcoes = { meds: true, humor: true, fin: false }, recs = [], cartoesFin = [], fatHoje = [], fatCal = [], finHoje = [], finCal = [];
 export const aoMudarMeds = f => (gancho = f);
-const compH = () => { const h = iso(new Date()); return [...itensHoje, ...ocorrencias(meds, h, h, logsHoje), ...ocorrenciasContas(contas, h, h, finHoje)]; };
-const compC = () => { const [a, b] = faixa(); return [...itensCal, ...ocorrencias(meds, a, b, logsCal), ...ocorrenciasContas(contas, a, b, finCal)]; };
+const compH = () => { const h = iso(new Date()); return [...itensHoje, ...ocorrencias(meds, h, h, logsHoje), ...ocorrenciasRec(recs, h, h, finHoje), ...ocorrenciasFaturas(cartoesFin, fatHoje, h, h)]; };
+const compC = () => { const [a, b] = faixa(); return [...itensCal, ...ocorrencias(meds, a, b, logsCal), ...ocorrenciasRec(recs, a, b, finCal), ...ocorrenciasFaturas(cartoesFin, fatCal, a, b)]; };
 // contas a vencer nos próximos 7 dias viram avisos às 9h (mesmo mecanismo dos remédios)
 const extrasContas = () => {
   if (!opcoes.fin) return []; const h = iso(new Date());
-  return ocorrenciasContas(contas, h, iso(somarDias(new Date(), 7)), finHoje).map(o => ({ titulo: `Vence: ${o.titulo}`, data: o.data, hora: "09:00", feito: o.feito, cat: "conta" }));
+  const h7 = iso(somarDias(new Date(), 7));
+  return [...ocorrenciasRec(recs, h, h7, finHoje), ...ocorrenciasFaturas(cartoesFin, fatHoje, h, h7)].map(o => ({ titulo: `Vence: ${o.titulo}`, data: o.data, hora: "09:00", feito: o.feito, cat: "conta" }));
 };
 
 const guardar = a => a.forEach(i => cache.set(i.id, i));
-let cartoesN = 0;
+let cartoesN = 0, offsFin = [], offsFinCal = [];
 function atualizarCartoes() { contarCartoes(iso(new Date()), prefs().novosPorDia).then(n => { cartoesN = n; renderHoje(); }).catch(() => {}); }
 document.addEventListener("cartoes-mudou", () => { if (prefs().mods.estudos) atualizarCartoes(); });
 let filtro = "tudo"; const filtroOk = i => filtro === "tudo" || i.tipo === filtro;
@@ -35,7 +36,7 @@ function resumo() {
   const tar = por("tarefa"), rem = por("remedio").filter(i => i.cat === "remedio"), trab = por("trabalho").filter(i => i.cat !== "pausa");
   const proxRem = rem.filter(i => !i.feito && i.hora > hm).sort((x, y) => x.hora.localeCompare(y.hora))[0];
   const proxTrab = trab.filter(i => !i.feito).sort((x, y) => (x.hora || "99").localeCompare(y.hora || "99"))[0];
-  const venc = ocorrenciasContas(contas, h, iso(somarDias(a, 7)), finHoje).filter(o => !o.feito).sort((x, y) => x.data.localeCompare(y.data));
+  const h7 = iso(somarDias(a, 7)), venc = [...ocorrenciasRec(recs, h, h7, finHoje), ...ocorrenciasFaturas(cartoesFin, fatHoje, h, h7)].filter(o => !o.feito).sort((x, y) => x.data.localeCompare(y.data));
   const hs = [...moodsHoje].sort((x, y) => x.hora.localeCompare(y.hora));
   return { tarefas: { feitas: tar.filter(i => i.feito).length, total: tar.length },
     remedios: { pend: rem.filter(i => !i.feito && i.hora <= hm).length, prox: proxRem?.hora || null, total: rem.length },
@@ -76,7 +77,8 @@ function assinarCal() {
   offCal = observar(a, b, x => { itensCal = x; guardar(x); renderCal(); });
   offLC?.(); offLC = !opcoes.meds ? null : observarLogs(a, b, l => { logsCal = l; renderCal(); });
   offMC?.(); offMC = !opcoes.humor ? null : observarMoods(a, b, l => { moodsCal = l; renderCal(); });
-  offFC?.(); offFC = !opcoes.fin ? null : observarFin(a, b, l => { finCal = l; renderCal(); });
+  offsFinCal.forEach(f => f());
+  offsFinCal = !opcoes.fin ? [] : [observarMov(a, b, l => { finCal = l; renderCal(); }), observarFaturas(somarMes(a.slice(0, 7), -1), b.slice(0, 7), l => { fatCal = l; renderCal(); })];
   renderCal();
 }
 function rotuloCal() {
@@ -154,7 +156,7 @@ $("#f-excluir").addEventListener("click", () => {
 function cliqueLista(e) {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const item = cache.get(b.closest(".item")?.dataset.id); if (!item) return;
-  if (item.tipo === "conta") { if (b.dataset.act === "toggle") pagarConta(item, !item.feito); else if (b.dataset.act === "editar") import("./areas/financas/fin.js").then(m => m.abrirConta(item.contaId, contas)); return; }
+  if (item.tipo === "conta") { import("./areas/financas/fin.js").then(m => (b.dataset.act === "toggle" ? m.baixarItem(item) : m.editarItem(item))); return; }
   if (item.tipo === "estudo") { if (b.dataset.act === "editar") import("./areas/estudos/foco.js").then(m => m.abrirSessao(item)); return; }
   if (item.tipo === "remedio") {
     if (b.dataset.act === "toggle") marcarTomado(item.medId, item.data, item.hora, !item.feito);
@@ -179,13 +181,15 @@ export function iniciarAgenda(o = {}) {
   offLH = !opcoes.meds ? null : observarLogs(h, h, l => { logsHoje = l; renderHoje(); gancho(meds, logsHoje, extrasContas()); });
   relogio = setInterval(renderHoje, 60000);
   offMH = !opcoes.humor ? null : observarMoods(h, h, l => { moodsHoje = l; renderHoje(); });
-  offCT = !opcoes.fin ? null : observarContas(c => { contas = c; renderHoje(); renderCal(); gancho(meds, logsHoje, extrasContas()); });
-  offFH = !opcoes.fin ? null : observarFin(h, iso(somarDias(new Date(), 7)), l => { finHoje = l; renderHoje(); gancho(meds, logsHoje, extrasContas()); });
+  const m0 = h.slice(0, 7), notif = () => { renderHoje(); renderCal(); gancho(meds, logsHoje, extrasContas()); };
+  offsFin = !opcoes.fin ? [] : [observarRec(c => { recs = c; notif(); }), observarCartoesFin(c => { cartoesFin = c; notif(); }),
+    observarFaturas(somarMes(m0, -1), somarMes(m0, 1), l => { fatHoje = l; notif(); })];
+  if (opcoes.fin) offsFin.push(observarMov(h, iso(somarDias(new Date(), 7)), l => { finHoje = l; notif(); }));
   estado = { modo: "dia", ref: new Date() }; assinarCal();
 }
 export function pararAgenda() {
-  [offHoje, offCal, offMeds, offLH, offLC, offMC, offCT, offFH, offFC, offMH].forEach(f => f?.()); clearInterval(relogio);
-  cache.clear(); itensHoje = itensCal = []; meds = logsHoje = logsCal = contas = finHoje = finCal = moodsHoje = [];
+  [offHoje, offCal, offMeds, offLH, offLC, offMC, offCT, offFH, offFC, offMH].forEach(f => f?.()); clearInterval(relogio); offsFin.forEach(f => f()); offsFinCal.forEach(f => f()); offsFin = []; offsFinCal = [];
+  cache.clear(); itensHoje = itensCal = []; meds = logsHoje = logsCal = recs = cartoesFin = fatHoje = fatCal = finHoje = finCal = moodsHoje = [];
 }
 
 $("#lista-hoje").addEventListener("click", cliqueLista);

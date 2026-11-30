@@ -278,3 +278,20 @@ mark.oculto{color:var(--acento)}
 .fc-arquivo{display:grid;place-items:center;cursor:pointer}
 #fc-fim{display:grid;gap:var(--e3);text-align:center;padding:var(--e5) 0}
 #fc-revisar:disabled{opacity:.6}
+
+/* ---------- Menu Mais ---------- */
+.sec--0{margin-top:0}
+.atalho--off{opacity:.7;border-style:dashed;box-shadow:none}
+.atalho__s{font-size:.75rem;font-weight:400;color:var(--tinta-suave);line-height:1.2}
+.ajustes{display:grid;gap:var(--e3)}.ajustes p{margin:0}
+.ajustes__t{display:flex;flex-wrap:wrap;gap:var(--e2)}
+.ajustes .seg{margin:0}
+.atalho[hidden]{display:none}
+
+/* ---------- Finanças ---------- */
+.seg--4{grid-template-columns:repeat(4,1fr)}
+.seg--4 button{padding:0 2px;font-size:.875rem}
+.kpis--2{grid-template-columns:1fr 1fr}
+.fin-acoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2);margin-top:var(--e3)}
+#fin-saldos .itens{margin-top:var(--e3)}
+#fa-resumo>.btn--primario,#fa-guardados>.btn--primario{margin-top:var(--e2)}

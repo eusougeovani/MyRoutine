@@ -12,7 +12,7 @@ export function observar(ini, fim, cb) {
 // Sem await: offline, a gravação só confirma quando a internet volta.
 export { deleteField };
 // Privacidade: baixar e excluir tudo que está em users/{uid}/...
-const COLS = ["items", "meds", "medlogs", "moods", "fin", "contas", "metas", "fincfg", "decks", "cards", "fcstats"];
+const COLS = ["items", "meds", "medlogs", "moods", "fcontas", "fcartoes", "fmov", "frec", "ffaturas", "fmetas", "fincfg", "decks", "cards", "fcstats"];
 export async function exportarTudo() {
   const u = auth.currentUser.uid, out = { app: "My Routine", exportadoEm: new Date().toISOString(), dados: {} };
   for (const c of COLS) { const s = await getDocs(collection(db, "users", u, c)); out.dados[c] = s.docs.map(d => ({ id: d.id, ...d.data() })); }
@@ -43,26 +43,14 @@ export const observarMoods = (ini, fim, cb) =>
   onSnapshot(query(colH(), where("data", ">=", ini), where("data", "<=", fim)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))));
 export const salvarMood = m => addDoc(colH(), { ...m, criadoEm: serverTimestamp() });
 export const removerMood = id => deleteDoc(doc(colH(), id));
-// Finanças (valores em centavos): fin = lançamentos · contas = regras a pagar/receber · metas · fincfg/orcamento
+// Finanças (valores em centavos)
 const colF = n => collection(db, "users", auth.currentUser.uid, n);
 const lerTudo = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
-export const observarFin = (ini, fim, cb) => onSnapshot(query(colF("fin"), where("data", ">=", ini), where("data", "<=", fim)), s => cb(lerTudo(s)));
-export const salvarFin = (id, l) => id ? updateDoc(doc(colF("fin"), id), l) : addDoc(colF("fin"), { ...l, criadoEm: serverTimestamp() });
-export const removerFin = id => deleteDoc(doc(colF("fin"), id));
-export const observarContas = cb => onSnapshot(colF("contas"), s => cb(lerTudo(s)));
-export const salvarConta = (id, c) => id ? updateDoc(doc(colF("contas"), id), c) : addDoc(colF("contas"), { ...c, criadoEm: serverTimestamp() });
-export const removerConta = id => deleteDoc(doc(colF("contas"), id));
-// Marcar como paga cria o lançamento do mês do vencimento (id fixo = sem duplicar); desmarcar apaga
-export const pagarConta = (o, pago) => {
-  const r = doc(colF("fin"), `c_${o.contaId}_${o.data}`);
-  return pago ? setDoc(r, { tipo: o.sentido === "receber" ? "entrada" : "saida", valor: o.valor, cat: o.cat || "outros", desc: o.titulo,
-    data: o.data, ref: `${o.contaId}_${o.data}`, criadoEm: serverTimestamp() }) : deleteDoc(r);
-};
-export const observarMetas = cb => onSnapshot(colF("metas"), s => cb(lerTudo(s)));
-export const salvarMeta = (id, m) => id ? updateDoc(doc(colF("metas"), id), m) : addDoc(colF("metas"), { ...m, criadoEm: serverTimestamp() });
-export const removerMeta = id => deleteDoc(doc(colF("metas"), id));
-export const observarOrcamento = cb => onSnapshot(doc(colF("fincfg"), "orcamento"), s => cb(s.exists() ? s.data().limites || {} : {}));
-export const salvarOrcamento = l => setDoc(doc(colF("fincfg"), "orcamento"), { limites: l });
+// Leitura leve para o Hoje e o Calendário (a escrita fica em areas/financas/fin-dados.js)
+export const observarRec = cb => onSnapshot(colF("frec"), s => cb(lerTudo(s)));
+export const observarMov = (ini, fim, cb) => onSnapshot(query(colF("fmov"), where("data", ">=", ini), where("data", "<=", fim)), s => cb(lerTudo(s)));
+export const observarCartoesFin = cb => onSnapshot(colF("fcartoes"), s => cb(lerTudo(s)));
+export const observarFaturas = (m1, m2, cb) => onSnapshot(query(colF("ffaturas"), where("mes", ">=", m1), where("mes", "<=", m2)), s => cb(lerTudo(s)));
 // Cartões: decks · cards (due = "novo" ou data) · fcstats/{data}. Só leio o que vence hoje + os novos do dia (poupa a cota)
 export const observarDecks = cb => onSnapshot(colF("decks"), s => cb(lerTudo(s)));
 export const criarDeck = nome => addDoc(colF("decks"), { nome, total: 0, criadoEm: serverTimestamp() });

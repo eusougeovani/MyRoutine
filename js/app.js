@@ -2,7 +2,7 @@ import { entrarComGoogle, sair, aoMudarUsuario } from "./firebase.js";
 import { iniciarAgenda, pararAgenda, novaTarefa, aoMudarMeds } from "./agenda.js";
 import { abrirLista, abrirMed } from "./meds-ui.js";
 import { iniciarTrabalho, pararTrabalho } from "./trabalho.js";
-import { prefs, aplicar } from "./prefs.js";
+import { prefs, aplicar, salvar } from "./prefs.js";
 import { abrirConfig } from "./config-ui.js";
 import { iniciarPendencias, pararPendencias } from "./pendencias.js";
 import { iniciarPWA, observarSW } from "./pwa.js";
@@ -41,6 +41,7 @@ function rotear() {
   if (view === "estudos" && !mods.estudos) view = "hoje";
   if (view === "financas" && !mods.financas) view = "hoje";
   sob(view);
+  if (view === "mais") pintarRapidos();
   $$("[data-view]").forEach(s => (s.hidden = s.dataset.view !== view));
   $$("[data-nav]").forEach(a =>
     a.dataset.nav === (["trabalho", "estudos", "financas"].includes(view) ? "mais" : view) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -67,11 +68,41 @@ $("#novo-humor").addEventListener("click", () => {
   folha.close(); location.hash = "#humor"; setTimeout(() => $("#humor-niveis input")?.focus(), 80);
 });
 $("#novo-trabalho").addEventListener("click", () => { folha.close(); novaTarefa(undefined, "bloco"); });
-$("#btn-trabalho").addEventListener("click", () => (location.hash = "#trabalho"));
+
 $("#btn-config").addEventListener("click", abrirConfig);
-$("#btn-financas").addEventListener("click", () => (location.hash = "#financas"));
+
+/* ---------- Menu Mais: áreas (ligadas ou não), atalhos, ajustes rápidos, instalar ---------- */
+const ABRIR = { trabalho: () => (location.hash = "#trabalho"), remedios: () => abrirLista(), estudos: () => (location.hash = "#estudos"), financas: () => (location.hash = "#financas") };
+document.querySelectorAll("[data-area]").forEach(b => {
+  const a = b.dataset.area, on = mods[a];
+  b.classList.toggle("atalho--off", !on); b.querySelector(".atalho__s").textContent = on ? "" : "Desligado · toque para ativar";
+  b.addEventListener("click", () => {
+    if (on) return ABRIR[a]();
+    if (confirm(`Ativar ${b.dataset.nome}?`)) { const p = prefs(); p.mods[a] = true; salvar(p); location.reload(); }
+  });
+});
+$("#mais-humor").addEventListener("click", () => { location.hash = "#humor"; setTimeout(() => $("#humor-niveis input")?.focus(), 80); });
+$("#mais-tarefa").addEventListener("click", () => novaTarefa());
+$("#mais-cal").addEventListener("click", () => (location.hash = "#calendario"));
+$("#mais-depois").addEventListener("click", () => {
+  location.hash = "#hoje";
+  setTimeout(() => { const d = $("#entrada"); d.open = true; d.scrollIntoView({ behavior: "smooth" }); d.querySelector("input")?.focus(); }, 120);
+});
+function pintarRapidos() {
+  const p = prefs();
+  document.querySelectorAll("[data-qtexto]").forEach(b => b.setAttribute("aria-pressed", b.dataset.qtexto === p.texto));
+  $("#q-suave").setAttribute("aria-pressed", p.suave); $("#q-calmo").setAttribute("aria-pressed", p.calmo);
+}
+document.querySelectorAll("[data-qtexto]").forEach(b => b.addEventListener("click", () => { const p = prefs(); p.texto = b.dataset.qtexto; salvar(p); pintarRapidos(); }));
+$("#q-suave").addEventListener("click", () => { const p = prefs(); p.suave = !p.suave; salvar(p); pintarRapidos(); });
+$("#q-calmo").addEventListener("click", () => { const p = prefs(); p.calmo = !p.calmo; salvar(p); pintarRapidos(); });
+let adiado = null;   // "Instalar o app" aparece quando o navegador permite
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); adiado = e; $("#btn-instalar").hidden = false; });
+window.addEventListener("appinstalled", () => { adiado = null; $("#btn-instalar").hidden = true; });
+$("#btn-instalar").addEventListener("click", async () => { if (!adiado) return; adiado.prompt(); await adiado.userChoice.catch(() => {}); adiado = null; $("#btn-instalar").hidden = true; });
+
 $("#novo-financas").addEventListener("click", () => { folha.close(); area("financas").then(m => m.abrirLanc()); });
-$("#btn-estudos").addEventListener("click", () => (location.hash = "#estudos"));
+
 $("#novo-estudos").addEventListener("click", () => { folha.close(); location.hash = "#estudos"; });
 document.querySelectorAll("[data-modulo]").forEach(el => (el.hidden = !mods[el.dataset.modulo]));
 $("#cartao-avisos").hidden = !(mods.remedios || mods.trabalho || mods.financas);
@@ -97,7 +128,7 @@ async function atualizarAvisos() {
 }
 aoMudarMeds((m, l, x) => { ultimo = [m, l, x || []]; atualizarAvisos(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizarAvisos(); });
-$("#btn-meds").addEventListener("click", abrirLista);
+
 $("#btn-avisos").addEventListener("click", async () => {
   const r = await ativarAvisos();
   if (r !== "ok") $("#avisos-status").textContent = "Não foi possível ativar. Libere as notificações nas configurações do aparelho.";

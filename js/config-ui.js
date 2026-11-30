@@ -7,7 +7,7 @@ const dlg = $("#config-dlg"), msg = t => ($("#cfg-msg").textContent = t);
 function pintar() {
   const p = prefs();
   document.querySelectorAll("[data-mod]").forEach(c => (c.checked = !!p.mods[c.dataset.mod]));
-  document.querySelectorAll("[data-texto]").forEach(b => b.setAttribute("aria-pressed", b.dataset.texto === p.texto));
+  document.querySelectorAll("button[data-texto]").forEach(b => b.setAttribute("aria-pressed", b.dataset.texto === p.texto));
   $("#cfg-meta").value = p.metaSemana; $("#cfg-novos").value = p.novosPorDia; $("#cfg-guarda").checked = p.guarda; $("#cfg-tela").checked = p.tela;
   $("#cfg-suave").checked = p.suave; $("#cfg-calmo").checked = p.calmo; $("#cfg-vibrar").checked = p.vibrar;
 }
@@ -26,7 +26,7 @@ dlg.addEventListener("change", e => {
   salvar(p);
 });
 dlg.addEventListener("click", e => {
-  const b = e.target.closest("[data-texto]"); if (!b) return;
+  const b = e.target.closest("button[data-texto]"); if (!b) return;   // (o <html> também tem data-texto)
   const p = prefs(); p.texto = b.dataset.texto; salvar(p); pintar();
 });
 $("#cfg-fechar").addEventListener("click", () => dlg.close());

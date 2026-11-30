@@ -1,0 +1,12 @@
+Músicas do Estudos
+==================
+1. Copie os arquivos .mp3 (do LuminaBoard, pasta audio/) para esta pasta.
+2. Liste cada faixa em config.json, na chave "musica":
+
+   "musica": [
+     { "titulo": "Nome da faixa 1", "arquivo": "audio/arquivo-1.mp3" },
+     { "titulo": "Nome da faixa 2", "arquivo": "audio/arquivo-2.mp3" }
+   ]
+
+Sem faixas listadas, o cartão de música não aparece.
+Confira se você tem o direito de usar cada faixa no app.
