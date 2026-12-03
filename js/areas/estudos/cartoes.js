@@ -6,6 +6,7 @@ import { prefs } from "../../prefs.js";
 import { esc } from "../../lista.js";
 import { novoCartao, proximo, rotulo, montarFila, NOVO } from "./srs.js";
 import { facesLacuna, lerTxt, paraTxt } from "./cartoes-base.js";
+import { carregarLibs, lerPacote, AnkiError } from "./anki.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 let decks = [], vencidos = [], novos = [], hojeStat = { rev: 0, ok: 0, novos: 0 }, semana = [], offs = [], deckAtual = null, cartoesDeck = [];
@@ -66,7 +67,7 @@ function proxima() {
 }
 $("#fc-mostrar").addEventListener("click", () => {
   const hoje = iso(new Date()), f = faces(atual);
-  if (atual.tipo === "lacuna") $("#fc-frente").innerHTML = f.verso; else $("#fc-verso").hidden = false;
+  if (atual.tipo === "lacuna") { $("#fc-frente").innerHTML = f.verso; if (atual.verso) { $("#fc-verso").textContent = atual.verso; $("#fc-verso").hidden = false; } } else $("#fc-verso").hidden = false;
   $("#fc-notas").innerHTML = ["Errei", "Difícil", "Bom", "Fácil"].map((t, i) => `<button class="btn" data-n="${i}"><strong>${t}</strong><small>${rotulo(atual, i, hoje)}</small></button>`).join("");
   $("#fc-mostrar").hidden = true; $("#fc-notas").hidden = false;
 });
@@ -111,7 +112,7 @@ $("#fc-deck-importar").addEventListener("change", async e => {
 /* ---------- Formulário do cartão ---------- */
 const cd = $("#fc-card-dlg"), cf = $("#fc-card-form"); let cedit = null, tipo = "basico";
 const setTipo = t => { tipo = t; document.querySelectorAll("[data-ftipo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ftipo === t));
-  $("#fc-verso-l").hidden = t === "lacuna"; $("#fc-dica").hidden = t !== "lacuna"; };
+  $("#fc-verso-l").firstChild.textContent = t === "lacuna" ? "Extra (opcional, aparece na resposta)" : "Verso"; $("#fc-dica").hidden = t !== "lacuna"; };
 document.querySelectorAll("[data-ftipo]").forEach(b => b.addEventListener("click", () => setTipo(b.dataset.ftipo)));
 function abrirCartao(c) {
   cedit = c; cf.reset(); setTipo(c?.tipo || "basico"); cf.frente.value = c?.frente || ""; cf.verso.value = c?.verso || "";
@@ -120,7 +121,7 @@ function abrirCartao(c) {
 async function salvarCartaoForm(outro) {
   const frente = cf.frente.value.trim(), verso = cf.verso.value.trim();
   if (!frente || (tipo === "basico" && !verso) || (tipo === "lacuna" && !/\{\{[\s\S]+?\}\}/.test(frente))) { $("#fc-card-erro").hidden = false; return; }
-  const d = { tipo, frente, verso: tipo === "lacuna" ? "" : verso };
+  const d = { tipo, frente, verso };
   if (cedit) await salvarCartao(cedit.id, d); else await criarCartoes(deckAtual.id, [{ ...d, ...novoCartao() }]);
   if (outro) { cf.reset(); setTipo(tipo); cf.frente.focus(); } else cd.close();
   await listarCartoes(); aviso();
@@ -129,3 +130,39 @@ cf.addEventListener("submit", e => { e.preventDefault(); salvarCartaoForm(false)
 $("#fc-card-novo").addEventListener("click", () => salvarCartaoForm(true));
 $("#fc-card-cancelar").addEventListener("click", () => cd.close());
 $("#fc-card-excluir").addEventListener("click", async () => { if (cedit && confirm("Excluir este cartão?")) { await excluirCartao(cedit); cd.close(); await listarCartoes(); aviso(); } });
+
+/* ---------- Importar do Anki (.apkg / .colpkg) ---------- */
+const ad = $("#apkg-dlg"); let apk = null;   // { buffer, libs, lido }
+const MAX_IMPORTAR = 5000;
+const textoRel = r => [r.midia && `${r.midia} imagem(ns)/áudio(s) não são importados (só o texto)`, r.ignorados && `${r.ignorados} cartão(ões) de tipo não suportado foram ignorados`, r.truncados && `${r.truncados} texto(s) muito longos foram cortados`].filter(Boolean).join(" · ");
+function mostrarResumoApkg() {
+  const total = apk.lido.baralhos.reduce((s, b) => s + b.cartoes.length, 0);
+  $("#apkg-resumo").textContent = total ? `Encontrei ${apk.lido.baralhos.length} ${apk.lido.baralhos.length === 1 ? "baralho" : "baralhos"} e ${total} cartões.${total > MAX_IMPORTAR ? ` Serão importados os primeiros ${MAX_IMPORTAR}.` : ""}` : "Nenhum cartão utilizável neste pacote.";
+  $("#apkg-lista").innerHTML = apk.lido.baralhos.map(b => `<div class="lin"><span class="lin__d">${esc(b.nome)}</span><strong>${b.cartoes.length}</strong></div>`).join("");
+  $("#apkg-aviso").textContent = textoRel(apk.lido.relatorio); $("#apkg-importar").disabled = !total; $("#apkg-prog").textContent = "";
+}
+$("#fc-apkg").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const libs = await carregarLibs(), buffer = await f.arrayBuffer(); $("#apkg-progresso").checked = true;
+    apk = { libs, buffer, lido: await lerPacote(buffer, libs, { progresso: true }) }; mostrarResumoApkg(); ad.showModal();
+  } catch (err) { alert(err instanceof AnkiError ? err.message : `Não consegui ler este arquivo. ${err.message || ""}`); }
+});
+$("#apkg-progresso").addEventListener("change", async e => { if (apk) { apk.lido = await lerPacote(apk.buffer, apk.libs, { progresso: e.target.checked }); mostrarResumoApkg(); } });
+$("#apkg-cancelar").addEventListener("click", () => ad.close());
+$("#apkg-importar").addEventListener("click", async () => {
+  if (!apk) return; const btn = $("#apkg-importar"); btn.disabled = true; let feitos = 0, falta = MAX_IMPORTAR;
+  const total = Math.min(MAX_IMPORTAR, apk.lido.baralhos.reduce((s, b) => s + b.cartoes.length, 0));
+  try {
+    for (const b of apk.lido.baralhos) {
+      if (falta <= 0) break;
+      const lista = b.cartoes.slice(0, falta), existente = decks.find(d => d.nome === b.nome), id = existente?.id || (await criarDeck(b.nome)).id;
+      for (let i = 0; i < lista.length; i += 400) {
+        const parte = lista.slice(i, i + 400); await criarCartoes(id, parte.map(c => ({ ...novoCartao(), ...c })));
+        feitos += parte.length; $("#apkg-prog").textContent = `Importando… ${feitos} de ${total}`;
+      }
+      falta -= lista.length;
+    }
+    ad.close(); apk = null; await carregar().catch(() => {}); aviso();
+  } catch (err) { $("#apkg-prog").textContent = `Parou em ${feitos} de ${total}: ${err.message || "erro"}. Confira a internet e tente de novo (o que já entrou não duplica ao reimportar só se você apagar o baralho antes).`; btn.disabled = false; }
+});

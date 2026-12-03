@@ -295,3 +295,108 @@ mark.oculto{color:var(--acento)}
 .fin-acoes{display:grid;grid-template-columns:1fr 1fr;gap:var(--e2);margin-top:var(--e3)}
 #fin-saldos .itens{margin-top:var(--e3)}
 #fa-resumo>.btn--primario,#fa-guardados>.btn--primario{margin-top:var(--e2)}
+
+/* =====================================================================
+   Visual LuminaBoard (Lavanda suave): topo com avatar, cartão de boas-vindas,
+   KPIs, barra com pílula, menu em lista, janelas com alça e botão de fechar
+   ===================================================================== */
+html{background:var(--bg)}
+body{background:var(--bg);background-image:radial-gradient(120% 46% at 50% -8%,var(--acento-fundo),transparent 70%);background-repeat:no-repeat;font-family:var(--fonte)}
+.btn{border-radius:14px;font-weight:600}
+.btn--primario{background:linear-gradient(135deg,var(--acento),var(--acento-forte));box-shadow:var(--sombra-marca)}
+.btn--perigo{color:var(--alerta)}
+
+/* ---- Topo ---- */
+.topo{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:var(--e3);padding:var(--e5) var(--e5) var(--e3)}
+.topo__tx{display:grid;min-width:0}
+.topo h2{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+.topo__data{color:var(--tinta-suave);font-size:var(--t-pequeno);text-transform:capitalize}
+.topo__dir{display:flex;align-items:center;gap:var(--e2);flex:none}
+.avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--acento);
+  background:var(--acento-fundo) center/cover no-repeat;color:var(--acento-tinta);font-weight:700;text-decoration:none;cursor:pointer}
+.avatar--g{width:64px;height:64px;border-color:#fff;font-size:1.5rem}
+
+/* ---- Cartão de boas-vindas ---- */
+.hero{position:relative;display:grid;gap:var(--e2);padding:var(--e5);margin:0 0 var(--e4);border-radius:var(--r-g);background:var(--hero-grad);color:#fff;box-shadow:var(--hero-sombra);overflow:hidden}
+.hero-art{display:block;width:62%;max-width:210px;margin:0 auto}
+.hero__k{margin:0;font-size:var(--t-pequeno);opacity:.88}
+.hero__t{margin:2px 0 var(--e3);font-size:1.5rem;line-height:1.25;font-weight:700}
+.hero__pillw{display:flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,226,143,.6);background:rgba(255,255,255,.1);color:#ffe28f;font-size:.8125rem}
+.hero__pillw .ic--s{flex:none;width:16px;height:16px}
+.hero__pillw span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero__pillw strong{font-weight:700}
+.hero__acoes{display:flex;flex-wrap:wrap;gap:var(--e2);margin-top:var(--e4)}
+.hero__btn{min-height:46px;padding:0 var(--e5);border-radius:99px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.hero__btn--main{border:0;background:linear-gradient(135deg,#f6cf55,#e8ae2f);color:#3b2a10;box-shadow:0 6px 16px rgba(232,174,47,.38)}
+@media (min-width:640px){.hero{grid-template-columns:1fr auto;align-items:center}.hero-art{order:2;margin:0}}
+
+/* ---- KPIs do Hoje ---- */
+.painel{display:grid;grid-template-columns:1fr 1fr;gap:var(--e3);margin:0 0 var(--e2)}
+.kpi-card{display:flex;align-items:center;gap:var(--e3);min-height:78px;padding:var(--e3);text-align:left;font:inherit;color:var(--tinta);cursor:pointer;
+  background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-m);box-shadow:var(--sombra-leve);min-width:0}
+.kpi-card:active{transform:scale(.98)}
+.kpi-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--acento-fundo);color:var(--acento-forte)}
+.kpi-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpi-tx{display:grid;min-width:0;line-height:1.25}
+.kpi-l{font-size:.75rem;color:var(--tinta-suave)}
+.kpi-v{font-size:1.25rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-v .rosto{font-size:1.5rem}
+.kpi-s{font-size:.6875rem;font-weight:600;color:var(--acento-forte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-card--verde .kpi-ic{background:var(--verde-fundo);color:var(--verde)}.kpi-card--verde .kpi-s{color:var(--verde)}
+.kpi-card--azul .kpi-ic{background:var(--azul-fundo);color:var(--azul)}.kpi-card--azul .kpi-s{color:var(--azul)}
+.kpi-card--laranja .kpi-ic{background:var(--laranja-fundo);color:var(--laranja)}.kpi-card--laranja .kpi-s{color:var(--laranja)}
+
+/* ---- Barra inferior: pílula roxa no item ativo ---- */
+.barra{border-radius:30px;padding:6px}
+.barra a{border-radius:22px;font-size:.6875rem;font-weight:600;min-height:52px}
+.barra a[aria-current="page"]{background:var(--acento);color:#fff;box-shadow:var(--sombra-marca)}
+.barra__novo{background:linear-gradient(145deg,#a08ac6,#7a5ba5);color:#fff}
+
+/* ---- Menu Mais ---- */
+.perfil{display:flex;align-items:center;gap:var(--e4);padding:var(--e5);border-radius:var(--r-g);background:var(--hero-grad);color:#fff;box-shadow:var(--hero-sombra)}
+.perfil__tx{display:grid;gap:6px;min-width:0}.perfil__tx strong{font-size:1.125rem}
+.pill{display:inline-block;max-width:100%;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.9);color:var(--verde);font-size:.75rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.relogio{padding:var(--e5);border-radius:var(--r-g);background:var(--superficie);border:1px solid var(--borda);box-shadow:var(--sombra-leve)}
+.relogio__h{font-size:2.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}.relogio__h .dois{color:var(--verde)}
+.relogio__d{margin:2px 0 var(--e4);color:var(--tinta-suave);text-transform:capitalize}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-top:var(--e3);border-top:1px dashed var(--borda-forte)}
+.semana__d{display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:12px;color:var(--tinta-suave)}
+.semana__d small{font-size:.6875rem}.semana__d b{color:var(--tinta)}
+.semana__d--hoje{background:var(--verde);color:#fff}.semana__d--hoje b{color:#fff}
+.menu__rot{margin:var(--e4) 6px 0;font-size:.6875rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-fraca)}
+.menu{display:grid;gap:2px;padding:6px;background:var(--superficie);border:1px solid var(--borda);border-radius:var(--r-g);box-shadow:var(--sombra-leve)}
+.menu__i{display:flex;align-items:center;gap:var(--e3);width:100%;min-height:56px;padding:6px 10px;border:0;border-radius:14px;background:none;color:var(--tinta);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.menu__i:active{background:var(--superficie-2)}
+.menu__i .tile{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--acento-fundo);color:var(--acento-forte)}
+.menu__t{display:grid;min-width:0}
+.menu__s{font-size:.6875rem;font-weight:400;color:var(--tinta-suave)}
+.menu__chev{margin-left:auto;color:var(--tinta-fraca);font-size:1.25rem}
+.menu__i--verde{background:var(--verde-fundo)}.menu__i--verde .tile{background:rgba(69,150,104,.16);color:var(--verde)}
+.menu__i--perigo .tile{background:var(--alerta-fundo);color:var(--alerta)}
+.menu__i[hidden]{display:none}
+.menu--off{opacity:.7}.menu__i.menu--off .tile{filter:grayscale(.5)}
+
+/* ---- Janelas (bottom sheet): alça, título com linha e botão de fechar ---- */
+.folha{border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(59,48,77,.18)}
+.folha::before{content:"";display:block;width:38px;height:4px;margin:0 auto var(--e2);border-radius:4px;background:var(--borda-forte)}
+.folha::backdrop{background:var(--overlay);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.folha>h3,.folha__form>h3{margin:0 0 var(--e1);padding:0 52px var(--e3) 0;border-bottom:1px solid var(--borda);font-size:1.125rem;font-weight:700}
+.folha__x{position:absolute;top:var(--e4);right:var(--e4);z-index:2;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--acento-fundo);color:var(--acento-tinta);font-size:1.5rem;line-height:1;cursor:pointer}
+
+/* ---- Abas e filtros como "chips" ---- */
+.seg{display:flex;gap:var(--e2);overflow-x:auto;padding:0 0 4px;background:none;border-radius:0;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-height:40px;padding:0 var(--e4);border:1px solid var(--borda-forte);border-radius:99px;background:var(--superficie);color:var(--tinta-suave);font:inherit;font-weight:600;font-size:.8125rem;white-space:nowrap;cursor:pointer;box-shadow:none}
+.seg button[aria-pressed="true"]{background:var(--acento-fundo);border-color:var(--acento);color:var(--acento-tinta);box-shadow:none}
+
+/* ---- Cronômetro e música ---- */
+.timer{border-radius:var(--r-g);box-shadow:var(--sombra)}
+.timer__modo{color:var(--verde);letter-spacing:.14em}
+.timer__tempo{font-size:3.25rem;font-weight:700;color:var(--tinta)}
+.anel__fundo{stroke:var(--acento-fundo)}.anel__prog{stroke:var(--acento)}
+.musica{background:var(--player-grad);border:0;color:#fff;box-shadow:var(--hero-sombra)}
+.musica .muted{color:rgba(255,255,255,.78)}
+.musica .btn{background:rgba(255,255,255,.18);border:0;color:#fff;box-shadow:none}
+.musica .btn--primario,.musica #musica-tocar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#f6cf55,#e8ae2f);color:#3b2a10;box-shadow:0 6px 16px rgba(232,174,47,.4)}
+.musica .vol{color:rgba(255,255,255,.85)}.musica .chk{color:#fff}
+.musica input[type=range]{accent-color:#f6cf55}

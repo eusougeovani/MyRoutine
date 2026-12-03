@@ -1,10 +1,11 @@
 // Preferências deste aparelho (localStorage). Módulos opcionais começam desligados: primeiro uso suave.
 const K = "mr.prefs";
 const PADRAO = { texto: "m", suave: false, calmo: false, vibrar: true, metaSemana: 150, novosPorDia: 10, guarda: true, tela: true,
-  mods: { remedios: false, trabalho: false, estudos: false, financas: false } };
+  v: 2, mods: { remedios: true, trabalho: true, estudos: true, financas: true } };
 export function prefs() {
   let s = {}; try { s = JSON.parse(localStorage.getItem(K) || "{}"); } catch {}
   if (s.mods) { s.mods.estudos ??= s.mods.foco; s.mods.financas ??= s.mods.fin; }   // nomes antigos
+  if (s.v !== 2) s.mods = {};                                                       // v2: todas as áreas começam ligadas
   return { ...PADRAO, ...s, mods: { ...PADRAO.mods, ...(s.mods || {}) } };
 }
 export function aplicar(p = prefs()) {

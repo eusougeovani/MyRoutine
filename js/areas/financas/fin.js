@@ -1,6 +1,6 @@
 // Finanças (Koinos enxuto): resumo do mês, contas e saldos, cartões e faturas, contas fixas, guardados
 import { obs, obsMovs, obsFaturas, obsOrcamento, salvarOrcamento, lerColecao, lerRec, salvarMov, excluirMov, compraCartao, criarConta, atualizarConta,
-  salvarRec, removerRec, baixarRec, desfazerBaixa, salvarMeta, removerMeta } from "./fin-dados.js";
+  salvarRec, removerRec, baixarRec, desfazerBaixa, salvarMeta, removerMeta, movsDoGrupo, salvarParcelas, excluirParcelas } from "./fin-dados.js";
 import { iso, deIso } from "../../datas.js";
 import { CATS_SAIDA, CATS_ENTRADA, nomeCat, brl, parseValor, parseSaldo, paraCampo, ocorrenciasRec, ocorrenciasFaturas, resumoMes, porCategoria, somarMes, mesFatura, mesLabel } from "./fin-base.js";
 import { itemHTML, esc } from "../../lista.js";
@@ -137,6 +137,8 @@ export function abrirMov(m, tipo = "saida", cartao = false) {
   setMt(m?.tipo || tipo, m?.cat, m ? (m.cartao ? `k:${m.cartao}` : `c:${m.conta}`) : k ? `k:${k.id}` : undefined); atualizarParc();
   mf.valor.value = m ? paraCampo(m.valor) : ""; mf.desc.value = m?.desc || ""; mf.data.value = m?.data || iso(new Date()); mf.parc.value = 1;
   if (m?.destino) mf.destino.value = m.destino;
+  const temSeg = !!(medit?.grupo && medit.parcela < medit.de); $("#mov-grupo-l").hidden = !temSeg; mf.ate.checked = false;
+  if (temSeg) $("#mov-grupo-t").textContent = ` Aplicar também às parcelas seguintes (${medit.parcela + 1} a ${medit.de})`;
   $("#mov-erro").hidden = true; $("#mov-excluir").hidden = !medit; $("#mov-h").textContent = medit ? "Editar lançamento" : "Novo lançamento";
   md.showModal(); mf.valor.focus();
 }
@@ -154,7 +156,10 @@ mf.addEventListener("submit", async e => {
   md.close();
   if (medit) {
     const extra = {}; for (const c of ["ref", "pagoEm", "pagaFat", "parcela", "de", "grupo"]) if (medit[c] != null) extra[c] = medit[c];
-    await salvarMov(medit.id, { ...base, ...extra }, medit); recarregarFatura();
+    const novo = { ...base, ...extra };
+    if (medit.grupo && mf.ate.checked) { const seg = (await movsDoGrupo(medit.grupo)).filter(m => m.parcela > medit.parcela); await salvarParcelas(medit, novo, seg, { valor: v, cat: base.cat, desc }); }
+    else await salvarMov(medit.id, novo, medit);
+    recarregarFatura();
   } else if (k) await compraCartao({ valor: v, data, cat: base.cat, desc }, k, Math.min(24, Math.max(1, +mf.parc.value || 1)));
   else await salvarMov(null, base, null);
 });
@@ -162,8 +167,11 @@ $("#mov-cancelar").addEventListener("click", () => md.close());
 $("#mov-excluir").addEventListener("click", async () => {
   if (!medit) return;
   if (medit.pagaFat) return alert("Para desfazer o pagamento de uma fatura, use a tela da fatura (aba Cartões).");
-  if (!confirm(medit.parcela ? "Excluir só esta parcela?" : "Excluir este lançamento?")) return;
-  md.close(); await excluirMov(medit); recarregarFatura();
+  const todas = !!(medit.grupo && mf.ate.checked);
+  if (!confirm(todas ? "Excluir esta parcela e as seguintes?" : medit.parcela ? "Excluir só esta parcela?" : "Excluir este lançamento?")) return;
+  md.close();
+  if (todas) await excluirParcelas([medit, ...(await movsDoGrupo(medit.grupo)).filter(m => m.parcela > medit.parcela)]); else await excluirMov(medit);
+  recarregarFatura();
 });
 
 /* ---------- Conta (carteira) ---------- */

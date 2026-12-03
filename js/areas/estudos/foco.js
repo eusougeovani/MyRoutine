@@ -173,5 +173,8 @@ function aba(n) {
   if (n === "cartoes") import("./cartoes.js").then(m => { cartoesMod = m; m.abrirCartoes(); });
 }
 document.querySelectorAll("[data-aba]").forEach(b => b.addEventListener("click", () => aba(b.dataset.aba)));
-export function aoMostrar() { const p = sessionStorage.getItem("mr.aba"); if (p) { sessionStorage.removeItem("mr.aba"); aba(p); } }
+export function aoMostrar() {
+  const p = sessionStorage.getItem("mr.aba"); if (p) { sessionStorage.removeItem("mr.aba"); aba(p); }
+  if (sessionStorage.getItem("mr.iniciar")) { sessionStorage.removeItem("mr.iniciar"); aba("foco"); if (!rodando) iniciar(); }   // botão "Iniciar foco" do Hoje
+}
 aba("foco");

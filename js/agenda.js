@@ -6,7 +6,7 @@ import { ocorrenciasRec, ocorrenciasFaturas, somarMes } from "./areas/financas/f
 import { renderPainel } from "./dashboard.js";
 import { prefs } from "./prefs.js";
 import { iso, deIso, somarDias, inicioSemana, fmt } from "./datas.js";
-import { listaHTML, ordenar, itemHTML } from "./lista.js";
+import { listaHTML, ordenar, itemHTML, esc } from "./lista.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const cache = new Map();                       // id -> item (para editar)
@@ -56,10 +56,7 @@ function renderHoje() {
   $("#pendentes").innerHTML = atras.length
     ? `<p class="pend__t">Para fazer agora</p><ul class="itens">${atras.map(itemHTML).join("")}</ul>` : "";
   const prox = pend[0];
-  $("#agora").innerHTML = !o.length ? "" : prox
-    ? `<p class="muted">Próximo</p><p class="agora__t">${prox.hora ? prox.hora + " · " : ""}${prox.titulo.replace(/</g, "&lt;")}</p>
-       <p class="muted">${o.length - pend.length} de ${o.length} feitas hoje</p>`
-    : `<p class="agora__t">Tudo certo por hoje.</p><p class="muted">${o.length} de ${o.length} feitas.</p>`;
+  $("#agora").innerHTML = !o.length ? "Dia livre por aqui" : prox ? `Próximo: <strong>${prox.hora ? prox.hora + " · " : ""}${esc(prox.titulo)}</strong>` : "Tudo certo por hoje";
   $("#lista-hoje").innerHTML = listaHTML(oAll.filter(i => !atras.includes(i)));
   $("#vazio-hoje").hidden = o.length > 0;
   renderPainel(resumo(), prefs().mods);

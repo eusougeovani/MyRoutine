@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F4EFFB",
-  "theme_color": "#F4EFFB",
+  "background_color": "#f9f7fc",
+  "theme_color": "#f9f7fc",
   "categories": [
     "productivity",
     "lifestyle",

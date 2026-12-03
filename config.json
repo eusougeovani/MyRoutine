@@ -1,4 +1,29 @@
 {
   "appName": "My Routine",
-  "musica": []
+  "musica": [
+    {
+      "titulo": "A Peaceful Summer Day",
+      "arquivo": "audio/foco-01.mp3"
+    },
+    {
+      "titulo": "e l i ツ",
+      "arquivo": "audio/foco-02.mp3"
+    },
+    {
+      "titulo": "Soft Pastel Flowers",
+      "arquivo": "audio/foco-03.mp3"
+    },
+    {
+      "titulo": "Coffee & Beats",
+      "arquivo": "audio/foco-04.m4a"
+    },
+    {
+      "titulo": "Raining in Osaka",
+      "arquivo": "audio/foco-05.mp3"
+    },
+    {
+      "titulo": "Underwater Ambience",
+      "arquivo": "audio/foco-06.m4a"
+    }
+  ]
 }

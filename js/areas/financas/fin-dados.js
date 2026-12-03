@@ -14,6 +14,7 @@ export const salvarOrcamento = l => setDoc(D("fincfg", "orcamento"), { limites: 
 export const lerColecao = async n => ler(await getDocs(C(n)));
 export const lerRec = async id => { const s = await getDoc(D("frec", id)); return s.exists() ? { id, ...s.data() } : null; };
 export const lerFatura = async (cartao, mes) => (await getDoc(D("ffaturas", `${cartao}_${mes}`))).data() || null;
+export const movsDoGrupo = async grupo => ler(await getDocs(query(C("fmov"), where("grupo", "==", grupo))));
 export const movsDaFatura = async mes => ler(await getDocs(query(C("fmov"), where("fatura", "==", mes))));
 
 // O saldo de cada conta e o total de cada fatura são guardados já somados (increment), no mesmo lote do lançamento.
@@ -66,3 +67,12 @@ export const salvarRec = (id, r) => id ? updateDoc(D("frec", id), r) : addDoc(C(
 export const removerRec = id => deleteDoc(D("frec", id));
 export const salvarMeta = (id, m) => id ? updateDoc(D("fmetas", id), m) : addDoc(C("fmetas"), { ...m, criadoEm: serverTimestamp() });
 export const removerMeta = id => deleteDoc(D("fmetas", id));
+
+// Parcelas: aplica a mudança (valor, categoria, descrição) nesta e nas seguintes, ajustando o total de cada fatura
+export async function salvarParcelas(atual, novoAtual, seguintes, mud) {
+  const b = writeBatch(db), por = (m, novo) => { tocaFatura(b, m, -1); tocaFatura(b, novo, 1); const { id, ...resto } = novo; b.set(D("fmov", m.id), { ...resto, criadoEm: serverTimestamp() }); };
+  por(atual, novoAtual);
+  for (const m of seguintes) { const { id, criadoEm, ...resto } = m; por(m, { ...resto, valor: mud.valor, cat: mud.cat, desc: mud.desc }); }
+  await b.commit();
+}
+export async function excluirParcelas(lista) { const b = writeBatch(db); lista.forEach(m => { tocaFatura(b, m, -1); b.delete(D("fmov", m.id)); }); await b.commit(); }

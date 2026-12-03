@@ -1,6 +1,7 @@
 import { entrarComGoogle, sair, aoMudarUsuario } from "./firebase.js";
 import { iniciarAgenda, pararAgenda, novaTarefa, aoMudarMeds } from "./agenda.js";
-import { abrirLista, abrirMed } from "./meds-ui.js";
+import { abrirMed } from "./meds-ui.js";
+import { iso, inicioSemana, somarDias } from "./datas.js";
 import { iniciarTrabalho, pararTrabalho } from "./trabalho.js";
 import { prefs, aplicar, salvar } from "./prefs.js";
 import { abrirConfig } from "./config-ui.js";
@@ -15,7 +16,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 aplicar();
 const mods = prefs().mods, iniciados = new Set();
 let config = { appName: "My Routine" };
-const TITULOS = { hoje: "Hoje", calendario: "Calendário", humor: "Humor", mais: "Mais", trabalho: "Trabalho", estudos: "Estudos", financas: "Finanças" };
+const TITULOS = { hoje: "Hoje", calendario: "Calendário", humor: "Humor", mais: "Mais", trabalho: "Trabalho", estudos: "Estudos", financas: "Finanças", remedios: "Remédios" };
 
 async function carregarConfig() {
   try { config = { ...config, ...(await (await fetch("config.json")).json()) }; } catch {}
@@ -27,12 +28,14 @@ async function carregarConfig() {
 // Módulos só abrem seus listeners do Firestore quando visitados (poupa a cota gratuita)
 // Áreas (Estudos, Finanças): o código só é baixado quando ela abre a área
 const areas = {};
-const area = async n => (areas[n] ||= await import(n === "estudos" ? "./areas/estudos/foco.js" : "./areas/financas/fin.js"));
+const CAMINHOS = { estudos: "./areas/estudos/foco.js", financas: "./areas/financas/fin.js", remedios: "./areas/remedios/remedios.js" };
+const area = async n => (areas[n] ||= await import(CAMINHOS[n]));
 function sob(view) {
   if (view === "humor" && !iniciados.has(view)) { iniciados.add(view); iniciarHumor(); }
   if (view === "trabalho" && !iniciados.has(view)) { iniciados.add(view); iniciarTrabalho(); }
   if (view === "estudos") { const novo = !iniciados.has(view); iniciados.add(view); area("estudos").then(m => { if (novo) m.iniciarFoco(); m.aoMostrar(); }); }
   if (view === "financas" && !iniciados.has(view)) { iniciados.add(view); area("financas").then(m => m.iniciarFin()); }
+  if (view === "remedios" && !iniciados.has(view)) { iniciados.add(view); area("remedios").then(m => m.iniciarRemedios()); }
 }
 function rotear() {
   if (location.hash === "#nova") { location.hash = "#hoje"; novaTarefa(); return; }   // atalho do ícone
@@ -40,11 +43,12 @@ function rotear() {
   if (view === "trabalho" && !mods.trabalho) view = "hoje";
   if (view === "estudos" && !mods.estudos) view = "hoje";
   if (view === "financas" && !mods.financas) view = "hoje";
+  if (view === "remedios" && !mods.remedios) view = "hoje";
   sob(view);
-  if (view === "mais") pintarRapidos();
+  if (view === "mais") { pintarRapidos(); pintarRelogio(true); }
   $$("[data-view]").forEach(s => (s.hidden = s.dataset.view !== view));
   $$("[data-nav]").forEach(a =>
-    a.dataset.nav === (["trabalho", "estudos", "financas"].includes(view) ? "mais" : view) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    a.dataset.nav === (["trabalho", "estudos", "financas", "remedios"].includes(view) ? "mais" : view) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $("#titulo-tela").textContent = TITULOS[view];
   $("#conteudo").scrollTo?.(0, 0); window.scrollTo(0, 0);
 }
@@ -54,7 +58,7 @@ window.addEventListener("hashchange", rotear);
 function atualizarDia(nome) {
   const agora = new Date(), h = agora.getHours();
   const turno = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
-  $("#saudacao").textContent = `${turno}${nome ? ", " + nome.split(" ")[0] : ""}.`;
+  $("#hero-k").textContent = turno; $("#hero-t").textContent = `${nome ? nome.split(" ")[0] + ", como" : "Como"} está o seu dia?`;
   $("#data-hoje").textContent = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 }
 
@@ -72,10 +76,10 @@ $("#novo-trabalho").addEventListener("click", () => { folha.close(); novaTarefa(
 $("#btn-config").addEventListener("click", abrirConfig);
 
 /* ---------- Menu Mais: áreas (ligadas ou não), atalhos, ajustes rápidos, instalar ---------- */
-const ABRIR = { trabalho: () => (location.hash = "#trabalho"), remedios: () => abrirLista(), estudos: () => (location.hash = "#estudos"), financas: () => (location.hash = "#financas") };
+const ABRIR = { trabalho: () => (location.hash = "#trabalho"), remedios: () => (location.hash = "#remedios"), estudos: () => (location.hash = "#estudos"), financas: () => (location.hash = "#financas") };
 document.querySelectorAll("[data-area]").forEach(b => {
   const a = b.dataset.area, on = mods[a];
-  b.classList.toggle("atalho--off", !on); b.querySelector(".atalho__s").textContent = on ? "" : "Desligado · toque para ativar";
+  b.classList.toggle("menu--off", !on); b.querySelector(".menu__s").textContent = on ? "" : "Desligado · toque para ativar";
   b.addEventListener("click", () => {
     if (on) return ABRIR[a]();
     if (confirm(`Ativar ${b.dataset.nome}?`)) { const p = prefs(); p.mods[a] = true; salvar(p); location.reload(); }
@@ -139,10 +143,10 @@ aoMudarUsuario(user => {
   $("#tela-login").hidden = !!user;
   $("#tela-app").hidden = !user;
   if (user) {
-    $("#usuario-info").textContent = user.email || "";
+    $("#usuario-info").textContent = user.email || ""; $("#perfil-nome").textContent = user.displayName || "Minha conta"; pintarAvatar(user);
     atualizarDia(user.displayName);
     iniciarAgenda({ meds: mods.remedios, fin: mods.financas }); iniciarPendencias(); rotear();
-  } else { pararAgenda(); pararHumor(); pararTrabalho(); areas.estudos?.pararFoco(); areas.financas?.pararFin(); pararPendencias(); iniciados.clear(); }
+  } else { pararAgenda(); pararHumor(); pararTrabalho(); areas.estudos?.pararFoco(); areas.financas?.pararFin(); areas.remedios?.pararRemedios(); pararPendencias(); iniciados.clear(); }
 });
 
 /* ---------- Service Worker ---------- */
@@ -151,3 +155,25 @@ if ("serviceWorker" in navigator) {
 }
 
 carregarConfig();
+
+/* ---------- Visual estilo Lumina: avatar, relógio, atalhos do Hoje e janelas com botão de fechar ---------- */
+function pintarAvatar(user) {
+  document.querySelectorAll("[data-avatar]").forEach(el => {
+    if (user.photoURL) { el.style.backgroundImage = `url(${JSON.stringify(user.photoURL)})`; el.textContent = ""; }
+    else { el.style.backgroundImage = ""; el.textContent = ((user.displayName || user.email || "?").trim()[0] || "?").toUpperCase(); }
+  });
+}
+function pintarRelogio(forcar) {
+  if (!forcar && $("[data-view='mais']").hidden) return;   // o relógio só se atualiza com o Mais aberto
+  const a = new Date(), p = n => String(n).padStart(2, "0"), i0 = inicioSemana(a), L = ["S", "T", "Q", "Q", "S", "S", "D"];
+  $("#relogio-h").innerHTML = `${p(a.getHours())}<span class="dois">:</span>${p(a.getMinutes())}`;
+  $("#relogio-d").textContent = a.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  $("#relogio-semana").innerHTML = L.map((l, i) => { const d = somarDias(i0, i); return `<div class="semana__d ${iso(d) === iso(a) ? "semana__d--hoje" : ""}"><small>${l}</small><b>${d.getDate()}</b></div>`; }).join("");
+}
+setInterval(pintarRelogio, 15000);
+$("#hero-foco").addEventListener("click", () => { sessionStorage.setItem("mr.iniciar", "1"); location.hash = "#estudos"; });
+$("#hero-humor").addEventListener("click", () => { location.hash = "#humor"; setTimeout(() => $("#humor-niveis input")?.focus(), 80); });
+document.querySelectorAll("dialog.folha").forEach(d => {
+  const x = document.createElement("button"); x.type = "button"; x.className = "folha__x"; x.setAttribute("aria-label", "Fechar"); x.textContent = "×";
+  x.addEventListener("click", () => d.close()); d.prepend(x);
+});
