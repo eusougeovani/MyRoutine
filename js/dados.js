@@ -12,7 +12,7 @@ export function observar(ini, fim, cb) {
 // Sem await: offline, a gravação só confirma quando a internet volta.
 export { deleteField };
 // Privacidade: baixar e excluir tudo que está em users/{uid}/...
-const COLS = ["items", "meds", "medlogs", "moods", "fcontas", "fcartoes", "fmov", "frec", "ffaturas", "fmetas", "fincfg", "decks", "cards", "fcstats"];
+const COLS = ["items", "meds", "medlogs", "moods", "fcontas", "fcartoes", "fmov", "frec", "ffaturas", "fmetas", "fincfg", "provas", "decks", "cards", "fcstats"];
 export async function exportarTudo() {
   const u = auth.currentUser.uid, out = { app: "My Routine", exportadoEm: new Date().toISOString(), dados: {} };
   for (const c of COLS) { const s = await getDocs(collection(db, "users", u, c)); out.dados[c] = s.docs.map(d => ({ id: d.id, ...d.data() })); }
@@ -46,6 +46,10 @@ export const removerMood = id => deleteDoc(doc(colH(), id));
 // Finanças (valores em centavos)
 const colF = n => collection(db, "users", auth.currentUser.uid, n);
 const lerTudo = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+// Provas (contagem regressiva no Hoje e no Calendário)
+export const observarProvas = (ini, cb) => onSnapshot(query(colF("provas"), where("data", ">=", ini)), s => cb(lerTudo(s)));
+export const salvarProva = (id, p) => id ? updateDoc(doc(colF("provas"), id), p) : addDoc(colF("provas"), { ...p, criadoEm: serverTimestamp() });
+export const removerProva = id => deleteDoc(doc(colF("provas"), id));
 // Leitura leve para o Hoje e o Calendário (a escrita fica em areas/financas/fin-dados.js)
 export const observarRec = cb => onSnapshot(colF("frec"), s => cb(lerTudo(s)));
 export const observarMov = (ini, fim, cb) => onSnapshot(query(colF("fmov"), where("data", ">=", ini), where("data", "<=", fim)), s => cb(lerTudo(s)));

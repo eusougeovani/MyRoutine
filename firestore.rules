@@ -147,6 +147,13 @@ service cloud.firestore {
         && d.guardado is int && d.guardado >= 0 && d.guardado <= 1000000000000;
     }
 
+    // ---------- Provas ----------
+    function provaValida(d) {
+      return d.keys().hasOnly(['titulo', 'info', 'data', 'hora', 'criadoEm']) && d.keys().hasAll(['titulo', 'data'])
+        && textoOk(d.titulo, 80) && opcTexto(d, 'info', 120) && dataOk(d.data)
+        && (!('hora' in d) || d.hora == null || horaOk(d.hora));
+    }
+
     match /users/{uid}/items/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && itemValido(request.resource.data);
@@ -204,6 +211,11 @@ service cloud.firestore {
     match /users/{uid}/fmetas/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && fmetaValida(request.resource.data);
+    }
+
+    match /users/{uid}/provas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && provaValida(request.resource.data);
     }
 
     match /users/{uid}/decks/{id} {

@@ -9,7 +9,7 @@ function pintar() {
   document.querySelectorAll("[data-mod]").forEach(c => (c.checked = !!p.mods[c.dataset.mod]));
   document.querySelectorAll("button[data-texto]").forEach(b => b.setAttribute("aria-pressed", b.dataset.texto === p.texto));
   $("#cfg-meta").value = p.metaSemana; $("#cfg-novos").value = p.novosPorDia; $("#cfg-guarda").checked = p.guarda; $("#cfg-tela").checked = p.tela;
-  $("#cfg-suave").checked = p.suave; $("#cfg-calmo").checked = p.calmo; $("#cfg-vibrar").checked = p.vibrar;
+  $("#cfg-suave").checked = p.suave; $("#cfg-calmo").checked = p.calmo; $("#cfg-vibrar").checked = p.vibrar; $("#cfg-clima").checked = p.clima === 1;
 }
 export function abrirConfig() { pintar(); msg(""); dlg.showModal(); }
 
@@ -23,6 +23,7 @@ dlg.addEventListener("change", e => {
   if (t.id === "cfg-suave") p.suave = t.checked;
   if (t.id === "cfg-calmo") p.calmo = t.checked;
   if (t.id === "cfg-vibrar") p.vibrar = t.checked;
+  if (t.id === "cfg-clima") { p.clima = t.checked ? 1 : -1; salvar(p); document.dispatchEvent(new CustomEvent("clima-mudou", { detail: { pedir: t.checked } })); return; }
   salvar(p);
 });
 dlg.addEventListener("click", e => {

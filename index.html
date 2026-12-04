@@ -27,7 +27,7 @@
 
 <div id="tela-app" class="app" hidden>
   <header class="topo">
-    <div class="topo__tx"><h2 id="titulo-tela">Hoje</h2><span id="data-hoje" class="topo__data"></span></div>
+    <div class="topo__tx"><h2 id="titulo-tela">Hoje</h2><div class="topo__linha"><span id="data-hoje" class="topo__data"></span><span id="clima" class="clima" hidden></span></div></div>
     <div class="topo__dir"><span id="offline-badge" class="selo-offline" hidden>Sem internet</span><a href="#mais" class="avatar" data-avatar aria-label="Abrir o menu Mais"></a></div>
   </header>
 
@@ -93,13 +93,17 @@
       </details>
     </section>
     <section data-view="calendario" hidden>
+      <div id="provas-card" class="provas" hidden>
+        <div class="provas__topo"><strong>Próximas provas</strong><button class="btn btn--fantasma" id="prova-nova">+ Prova</button></div>
+        <div id="provas-lista" class="itens"></div>
+      </div>
       <div class="seg" role="group" aria-label="Visão do calendário">
         <button data-modo="dia">Dia</button><button data-modo="semana">Semana</button><button data-modo="mes">Mês</button>
       </div>
       <div id="cal-filtro" class="filtro" role="group" aria-label="Filtrar o calendário">
         <button class="fch" data-f="tudo">Tudo</button><button class="fch" data-f="tarefa">Tarefas</button>
         <button class="fch" data-f="remedio" data-modf="remedios">Remédios</button><button class="fch" data-f="trabalho" data-modf="trabalho">Trabalho</button>
-        <button class="fch" data-f="estudo" data-modf="estudos">Estudos</button><button class="fch" data-f="conta" data-modf="financas">Contas</button>
+        <button class="fch" data-f="estudo" data-modf="estudos">Estudos</button><button class="fch" data-f="prova" data-modf="estudos">Provas</button><button class="fch" data-f="conta" data-modf="financas">Contas</button>
       </div>
       <div class="cal-nav">
         <button class="btn btn--icone" id="cal-ant" aria-label="Anterior">‹</button>
@@ -221,6 +225,19 @@
       <button class="btn btn--primario" id="rm-novo">Adicionar remédio</button>
       <p class="muted">Para receber avisos nos horários, ative em Mais → Avisos.</p>
     </section>
+    <section data-view="relatorio" hidden>
+      <div class="cal-nav">
+        <button class="btn btn--icone" id="rel-ant" aria-label="Semana anterior">‹</button>
+        <button class="cal-rotulo" id="rel-rotulo" aria-label="Voltar para a semana atual"></button>
+        <button class="btn btn--icone" id="rel-prox" aria-label="Próxima semana">›</button>
+      </div>
+      <div id="rel-resumo" class="kpis"></div>
+      <p id="rel-frase" class="rel-frase"></p>
+      <div id="rel-estudo-sec"><h3 class="sec">Estudos</h3><div id="rel-estudo"></div></div>
+      <h3 class="sec">Humor</h3><div id="rel-humor"></div>
+      <h3 class="sec">Últimas 8 semanas</h3><div id="rel-hist"></div>
+      <button class="btn" id="rel-copiar">Copiar resumo da semana</button>
+    </section>
     <section data-view="mais" hidden>
       <div class="lista">
         <div class="perfil"><span class="avatar avatar--g" data-avatar></span><div class="perfil__tx"><strong id="perfil-nome">Minha conta</strong><span class="pill" id="usuario-info"></span></div></div>
@@ -238,6 +255,7 @@
           <button class="menu__i " id="mais-tarefa"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="menu__t">Nova tarefa</span><span class="menu__chev" aria-hidden="true">›</span></button>
           <button class="menu__i " id="mais-depois"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/></svg></span><span class="menu__t">Para depois</span><span class="menu__chev" aria-hidden="true">›</span></button>
           <button class="menu__i " id="mais-cal"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="menu__t">Calendário</span><span class="menu__chev" aria-hidden="true">›</span></button>
+          <button class="menu__i " id="mais-rel"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><span class="menu__t">Relatório da semana</span><span class="menu__chev" aria-hidden="true">›</span></button>
         </div>
         <p class="menu__rot">Ajustes rápidos</p>
         <div class="vazio ajustes">
@@ -440,6 +458,16 @@
     <div id="fc-fim" hidden><h3>Pronto por agora</h3><p class="muted" id="fc-fim-t"></p><button class="btn btn--primario" id="fc-fim-ok">Concluir</button></div>
   </dialog>
 
+  <dialog id="prova-dlg" class="folha"><form id="prova-form" class="folha__form">
+    <h3 id="prova-h">Cadastrar prova</h3>
+    <label>Nome da prova<input name="titulo" required maxlength="80" autocomplete="off" placeholder="ex.: Concurso TRANSPETRO"></label>
+    <label>Banca e cargo (opcional)<input name="info" maxlength="120" autocomplete="off" placeholder="ex.: Cesgranrio · Administração"></label>
+    <div class="linha"><label>Dia<input type="date" name="data" required></label><label>Hora (opcional)<input type="time" name="hora"></label></div>
+    <button class="btn btn--primario" type="submit">Salvar</button>
+    <button class="btn btn--fantasma" type="button" id="prova-cancelar">Cancelar</button>
+    <button class="btn btn--perigo" type="button" id="prova-excluir" hidden>Excluir</button>
+  </form></dialog>
+
   <dialog id="apkg-dlg" class="folha">
     <h3>Importar do Anki</h3>
     <p id="apkg-resumo" class="muted"></p>
@@ -485,7 +513,8 @@
     <section class="cfg"><h4>Aparência</h4>
       <div class="seg" role="group" aria-label="Tamanho do texto"><button data-texto="m">Normal</button><button data-texto="g">Grande</button><button data-texto="gg">Maior</button></div>
       <label class="chk"><input type="checkbox" id="cfg-suave"> Cores mais suaves</label>
-      <label class="chk"><input type="checkbox" id="cfg-calmo"> Reduzir animações</label></section>
+      <label class="chk"><input type="checkbox" id="cfg-calmo"> Reduzir animações</label>
+      <label class="chk"><input type="checkbox" id="cfg-clima"> Mostrar o clima ao lado da data</label></section>
     <section class="cfg"><h4>Foco</h4>
       <label>Meta da semana (minutos)<input type="number" id="cfg-meta" min="30" max="3000" step="30"></label>
       <label>Cartões novos por dia<input type="number" id="cfg-novos" min="0" max="100"></label>
