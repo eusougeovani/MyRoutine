@@ -1,39 +1,59 @@
-/* Visual do LuminaBoard ("Lavanda suave") aplicado ao My Routine. Troque aqui para mudar o clima do app inteiro. */
+/* Visual do LuminaBoard ("Lavanda suave") no My Routine, com cores que passam no contraste WCAG AA.
+   Tema: automático (segue o celular) ou escolhido em Configurações (data-tema="claro"|"escuro"). */
 :root{
   --bg:#f9f7fc; --superficie:#ffffff; --superficie-2:#f6f3fa; --borda:#eae3f3; --borda-forte:#d8cce8;
-  --tinta:#3b304d; --tinta-suave:#6e6185; --tinta-fraca:#9c91b0;
-  --acento:#8b6bb7; --acento-forte:#73549e; --acento-tinta:#5d4185; --acento-sobre:#ffffff; --acento-fundo:#f0eaf8;
-  --verde:#459668; --verde-fundo:#e6f2ed; --azul:#5282cc; --azul-fundo:#e8f0fb; --laranja:#d98245; --laranja-fundo:#fbece0; --amarelo:#f4c94a;
-  --alerta:#c95656; --alerta-fundo:rgba(201,86,86,.1);
-  --hero-grad:linear-gradient(120deg,#7f62a8 0%,#9678bf 55%,#b296d6 100%);
-  --player-grad:linear-gradient(150deg,#6b5091 0%,#8366ab 70%,#9b7ec2 100%);
-  --hero-sombra:0 12px 30px rgba(127,98,168,.22);
+  --tinta:#3b304d; --tinta-suave:#6e6185; --tinta-fraca:#74688c;
+  --acento:#7b5aa8; --acento-forte:#654690; --acento-tinta:#5d4185; --acento-sobre:#ffffff; --acento-fundo:#f0eaf8;
+  --verde:#459668; --verde-t:#2f7a52; --verde-solido:#2f7a52; --verde-fundo:#e6f2ed;
+  --azul:#5282cc; --azul-t:#3a68b3; --azul-fundo:#e8f0fb;
+  --laranja:#c4682a; --laranja-t:#9a4f14; --laranja-fundo:#fbece0; --amarelo:#f4c94a;
+  --alerta:#c95656; --alerta-t:#b23f3f; --alerta-fundo:rgba(201,86,86,.1);
+  --hero-grad:linear-gradient(120deg,#6a4d93 0%,#785aa2 55%,#8566b0 100%);
+  --player-grad:linear-gradient(150deg,#5f4584 0%,#6f5294 70%,#7f60aa 100%);
+  --hero-sombra:0 12px 30px rgba(106,77,147,.24);
   --sombra:0 2px 4px rgba(59,48,77,.04), 0 10px 26px rgba(59,48,77,.07);
   --sombra-leve:0 1px 2px rgba(59,48,77,.03), 0 4px 12px rgba(59,48,77,.04);
-  --sombra-marca:0 8px 18px rgba(139,107,183,.26);
-  --overlay:rgba(54,42,74,.38);
+  --sombra-marca:0 8px 18px rgba(123,90,168,.26);
+  --overlay:rgba(54,42,74,.38); --toast-bg:#3b304d; --toast-tx:#ffffff; --cor-barra:#f9f7fc;
   --e1:4px; --e2:8px; --e3:12px; --e4:16px; --e5:24px; --e6:32px;
   --r-p:12px; --r-m:16px; --r-g:22px;
   --fonte:"Poppins",ui-rounded,"Segoe UI",system-ui,sans-serif;
   --t-corpo:1rem; --t-pequeno:.8125rem; --t-titulo:1.5rem;
   --toque:48px;
 }
-html[data-suave="1"]{--tinta:#51456a; --tinta-suave:#7d7094; --borda:#efe9f6; --acento:#9a7cc2}
+html[data-suave="1"]{--tinta:#51456a; --tinta-suave:#6b5f84; --borda:#efe9f6; --acento:#8466b0}
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-tema="claro"]){
     --bg:#17112b; --superficie:#211838; --superficie-2:#281e44; --borda:#382c59; --borda-forte:#4a3c70;
-    --tinta:#eee7fc; --tinta-suave:#b5a6da; --tinta-fraca:#8c7db3;
+    --tinta:#eee7fc; --tinta-suave:#b5a6da; --tinta-fraca:#9a8cc0;
     --acento:#b497f2; --acento-forte:#9d7ee0; --acento-tinta:#d9c9fb; --acento-sobre:#1a1030; --acento-fundo:#2e2250;
-    --verde:#6fc294; --verde-fundo:#1d3a2d; --azul:#7da7e6; --azul-fundo:#1f2c47; --laranja:#eba06a; --laranja-fundo:#44301f;
-    --alerta:#e57f7f; --alerta-fundo:rgba(229,127,127,.14);
-    --hero-grad:linear-gradient(120deg,#5b4380 0%,#6f55a0 55%,#8468b3 100%);
-    --player-grad:linear-gradient(150deg,#4b3670 0%,#5d4488 70%,#715aa0 100%);
+    --verde:#6fc294; --verde-t:#6fc294; --verde-solido:#2f7a52; --verde-fundo:#1d3a2d;
+    --azul:#7da7e6; --azul-t:#7da7e6; --azul-fundo:#1f2c47;
+    --laranja:#eba06a; --laranja-t:#eba06a; --laranja-fundo:#44301f;
+    --alerta:#e57f7f; --alerta-t:#e57f7f; --alerta-fundo:rgba(229,127,127,.14);
+    --hero-grad:linear-gradient(120deg,#5b4380 0%,#6f55a0 55%,#7a5fac 100%);
+    --player-grad:linear-gradient(150deg,#4b3670 0%,#5d4488 70%,#6a509a 100%);
     --hero-sombra:0 12px 30px rgba(0,0,0,.35);
     --sombra:0 2px 4px rgba(0,0,0,.25), 0 10px 26px rgba(0,0,0,.28); --sombra-leve:0 1px 2px rgba(0,0,0,.25);
-    --sombra-marca:0 8px 18px rgba(0,0,0,.35); --overlay:rgba(8,4,18,.6);
+    --sombra-marca:0 8px 18px rgba(0,0,0,.35); --overlay:rgba(8,4,18,.6); --toast-bg:#eee7fc; --toast-tx:#1a1030; --cor-barra:#17112b;
   }
-  html[data-suave="1"]{--tinta:#d9cef2; --tinta-suave:#a99bcb; --borda:#33284f; --acento:#a98be6}
+  html[data-suave="1"]:not([data-tema="claro"]){--tinta:#d9cef2; --tinta-suave:#a99bcb; --borda:#33284f; --acento:#a98be6}
 }
+:root[data-tema="escuro"]{
+    --bg:#17112b; --superficie:#211838; --superficie-2:#281e44; --borda:#382c59; --borda-forte:#4a3c70;
+    --tinta:#eee7fc; --tinta-suave:#b5a6da; --tinta-fraca:#9a8cc0;
+    --acento:#b497f2; --acento-forte:#9d7ee0; --acento-tinta:#d9c9fb; --acento-sobre:#1a1030; --acento-fundo:#2e2250;
+    --verde:#6fc294; --verde-t:#6fc294; --verde-solido:#2f7a52; --verde-fundo:#1d3a2d;
+    --azul:#7da7e6; --azul-t:#7da7e6; --azul-fundo:#1f2c47;
+    --laranja:#eba06a; --laranja-t:#eba06a; --laranja-fundo:#44301f;
+    --alerta:#e57f7f; --alerta-t:#e57f7f; --alerta-fundo:rgba(229,127,127,.14);
+    --hero-grad:linear-gradient(120deg,#5b4380 0%,#6f55a0 55%,#7a5fac 100%);
+    --player-grad:linear-gradient(150deg,#4b3670 0%,#5d4488 70%,#6a509a 100%);
+    --hero-sombra:0 12px 30px rgba(0,0,0,.35);
+    --sombra:0 2px 4px rgba(0,0,0,.25), 0 10px 26px rgba(0,0,0,.28); --sombra-leve:0 1px 2px rgba(0,0,0,.25);
+    --sombra-marca:0 8px 18px rgba(0,0,0,.35); --overlay:rgba(8,4,18,.6); --toast-bg:#eee7fc; --toast-tx:#1a1030; --cor-barra:#17112b;
+}
+html[data-tema="escuro"][data-suave="1"]{--tinta:#d9cef2; --tinta-suave:#a99bcb; --borda:#33284f; --acento:#a98be6}
 html[data-texto="g"]{font-size:112.5%}
 html[data-texto="gg"]{font-size:125%}
 html[data-calmo="1"] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}

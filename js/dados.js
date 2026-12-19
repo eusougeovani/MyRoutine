@@ -27,6 +27,11 @@ export async function apagarTudo() {
 }
 export const criar = i => addDoc(col(), { ...i, criadoEm: serverTimestamp() });
 export const atualizar = (id, p) => updateDoc(doc(col(), id), p);
+// Anotação rápida: o id nasce no aparelho (funciona offline) e permite "Desfazer"
+export function criarRapido(i) { const r = doc(col()); setDoc(r, { ...i, criadoEm: serverTimestamp() }); return r.id; }
+// Leituras pontuais para a busca
+export const lerTodos = async nome => lerTudo(await getDocs(colF(nome)));
+export const lerJanela = async (nome, campo, ini, fim) => lerTudo(await getDocs(query(colF(nome), where(campo, ">=", ini), where(campo, "<=", fim))));
 export const remover = id => deleteDoc(doc(col(), id));
 
 // Remédios: users/{uid}/meds (regras) e users/{uid}/medlogs (um doc por "tomei")

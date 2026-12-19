@@ -5,6 +5,7 @@ import { iso, deIso } from "../../datas.js";
 import { CATS_SAIDA, CATS_ENTRADA, nomeCat, brl, parseValor, parseSaldo, paraCampo, ocorrenciasRec, ocorrenciasFaturas, resumoMes, porCategoria, somarMes, mesFatura, mesLabel } from "./fin-base.js";
 import { itemHTML, esc } from "../../lista.js";
 import { estado as E } from "./fin-estado.js";
+import { aviso } from "../../avisos.js";
 import { abrirPagamento } from "./fin-pagar.js";
 import { iniciarCartoes, pararCartoes, renderCartoes, abrirFatura, recarregarFatura } from "./fin-cartoes.js";
 
@@ -153,7 +154,7 @@ mf.addEventListener("submit", async e => {
   if (mt !== "transf") base.cat = mf.cat.value || "outros";
   if (k) { base.cartao = k.id; base.fatura = mesFatura(data, k.fechamento); } else base.conta = forma.slice(2);
   if (mt === "transf") base.destino = mf.destino.value;
-  md.close();
+  md.close(); aviso(medit ? "Lançamento atualizado ✓" : mt === "transf" ? "Transferência registrada ✓" : "Lançamento salvo ✓");
   if (medit) {
     const extra = {}; for (const c of ["ref", "pagoEm", "pagaFat", "parcela", "de", "grupo"]) if (medit[c] != null) extra[c] = medit[c];
     const novo = { ...base, ...extra };
@@ -237,3 +238,6 @@ function abrirMeta(m) {
 gf.addEventListener("submit", e => { e.preventDefault(); salvarMeta(gedit?.id, { nome: gf.nome.value.trim(), alvo: parseValor(gf.alvo.value), guardado: parseValor(gf.guardado.value) }); gd.close(); });
 $("#meta-cancelar").addEventListener("click", () => gd.close());
 $("#meta-excluir").addEventListener("click", () => { if (gedit && confirm("Excluir este guardado?")) { removerMeta(gedit.id); gd.close(); } });
+
+export async function abrirLancamento(m) { await garantir(); abrirMov(m); }
+export function aoMostrar() { const a = sessionStorage.getItem("mr.faba"); if (a) { sessionStorage.removeItem("mr.faba"); aba(a); } }   // a busca e o Hoje podem pedir uma aba

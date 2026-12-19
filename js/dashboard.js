@@ -1,5 +1,6 @@
 // Hoje como painel: cartões de resumo (estilo KPI do Lumina), cada um leva ao lugar certo. Só aparecem os módulos ligados.
 import { rosto } from "./humor-base.js";
+import { prefs } from "./prefs.js";
 import { esc } from "./lista.js";
 
 const dm = d => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
@@ -43,7 +44,8 @@ export function renderPainel(resumo, mods) {
       else location.hash = d;
     });
   }
-  el.innerHTML = montarCartoes(resumo, mods).map(c => `<button class="kpi-card kpi-card--${c.tom}" data-destino="${c.destino}">
+  el.removeAttribute("aria-busy");
+  el.innerHTML = montarCartoes(resumo, mods).filter(c => !(prefs().ocultos || []).includes(c.id)).map(c => `<button class="kpi-card kpi-card--${c.tom}" data-destino="${c.destino}">
     <span class="kpi-ic">${ICO[c.id]}</span><span class="kpi-tx"><span class="kpi-l">${c.titulo}</span>
     <strong class="kpi-v">${c.html ? c.valor : esc(c.valor)}</strong><span class="kpi-s">${esc(c.legenda)}</span></span></button>`).join("");
 }

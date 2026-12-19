@@ -10,6 +10,10 @@ function pintar() {
   document.querySelectorAll("button[data-texto]").forEach(b => b.setAttribute("aria-pressed", b.dataset.texto === p.texto));
   $("#cfg-meta").value = p.metaSemana; $("#cfg-novos").value = p.novosPorDia; $("#cfg-guarda").checked = p.guarda; $("#cfg-tela").checked = p.tela;
   $("#cfg-suave").checked = p.suave; $("#cfg-calmo").checked = p.calmo; $("#cfg-vibrar").checked = p.vibrar; $("#cfg-clima").checked = p.clima === 1;
+  document.querySelectorAll("button[data-tm]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tm === p.tema));
+  $("#cfg-atalho").value = p.atalho; $("#cfg-simples").checked = p.simples;
+  const CARTOES = [["tarefas", "Tarefas"], ["remedios", "Remédios"], ["humor", "Humor"], ["estudos", "Estudos"], ["cartoes", "Cartões de estudo"], ["trabalho", "Trabalho"], ["financas", "Finanças"]];
+  $("#cfg-cartoes").innerHTML = CARTOES.map(([id, n]) => `<label class="chip"><input type="checkbox" data-card="${id}" ${p.ocultos.includes(id) ? "" : "checked"}><span>${n}</span></label>`).join("");
 }
 export function abrirConfig() { pintar(); msg(""); dlg.showModal(); }
 
@@ -23,6 +27,9 @@ dlg.addEventListener("change", e => {
   if (t.id === "cfg-suave") p.suave = t.checked;
   if (t.id === "cfg-calmo") p.calmo = t.checked;
   if (t.id === "cfg-vibrar") p.vibrar = t.checked;
+  if (t.id === "cfg-atalho") p.atalho = t.value;
+  if (t.id === "cfg-simples") p.simples = t.checked;
+  if (t.dataset.card) { const s = new Set(p.ocultos); t.checked ? s.delete(t.dataset.card) : s.add(t.dataset.card); p.ocultos = [...s]; }
   if (t.id === "cfg-clima") { p.clima = t.checked ? 1 : -1; salvar(p); document.dispatchEvent(new CustomEvent("clima-mudou", { detail: { pedir: t.checked } })); return; }
   salvar(p);
 });
@@ -47,3 +54,5 @@ $("#cfg-apagar").addEventListener("click", async () => {
   try { await apagarTudo(); msg("Dados excluídos."); setTimeout(() => location.reload(), 900); }
   catch { msg("Não foi possível excluir agora. Tente de novo."); }
 });
+
+dlg.addEventListener("click", e => { const b = e.target.closest("button[data-tm]"); if (!b) return; const p = prefs(); p.tema = b.dataset.tm; salvar(p); pintar(); });

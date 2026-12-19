@@ -4,6 +4,7 @@ import { iso, somarDias } from "../../datas.js";
 import { NIVEIS, emojiDe } from "../../humor-base.js";
 import { prefs } from "../../prefs.js";
 import { listaHTML, esc } from "../../lista.js";
+import { aviso } from "../../avisos.js";
 import { calcular, porMateria, resumoSemana } from "./constancia.js";
 import { musica } from "./musica.js";
 
@@ -115,7 +116,7 @@ form.addEventListener("submit", e => {
     criar({ ...d, ...(h ? { humor: +h } : {}), ...(nota ? { nota } : {}) });
     if (h) salvarMood({ data: d.data, hora: d.hora || "00:00", nivel: +h, tags: ["Estudo"], nota: "" });   // alimenta o Humor
   }
-  dlg.close(); depois?.();
+  dlg.close(); aviso(editando ? "Sessão atualizada ✓" : "Sessão registrada ✓"); depois?.();
 });
 $("#sessao-cancelar").addEventListener("click", () => { dlg.close(); });
 $("#sessao-excluir").addEventListener("click", () => { if (editando && confirm("Excluir esta sessão?")) { remover(editando.id); dlg.close(); } });

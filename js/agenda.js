@@ -7,6 +7,7 @@ import { renderPainel } from "./dashboard.js";
 import { prefs } from "./prefs.js";
 import { iso, deIso, somarDias, inicioSemana, fmt, diasAte } from "./datas.js";
 import { listaHTML, ordenar, itemHTML, esc } from "./lista.js";
+import { aviso } from "./avisos.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const cache = new Map();                       // id -> item (para editar)
@@ -24,7 +25,7 @@ const extrasContas = () => {
 };
 
 const guardar = a => a.forEach(i => cache.set(i.id, i));
-let cartoesN = 0, offsFin = [], offsFinCal = [], offProv = null, provas = [];
+let cartoesN = 0, offsFin = [], offsFinCal = [], offProv = null, provas = [], primeiraLeitura = false;   // só mostra o Hoje depois da 1ª leitura (evita piscar "dia livre")
 function atualizarCartoes() { contarCartoes(iso(new Date()), prefs().novosPorDia).then(n => { cartoesN = n; renderHoje(); }).catch(() => {}); }
 document.addEventListener("cartoes-mudou", () => { if (prefs().mods.estudos) atualizarCartoes(); });
 let filtro = "tudo"; const filtroOk = i => filtro === "tudo" || i.tipo === filtro;
@@ -53,6 +54,7 @@ function resumo() {
 
 /* ---------- Hoje ---------- */
 function renderHoje() {
+  if (!primeiraLeitura) return;
   const todos = compH(); guardar(todos);
   const oAll = ordenar(todos), o = oAll.filter(i => i.tipo !== "estudo"), pend = o.filter(i => !i.feito);
   const ag = new Date(), hm = `${String(ag.getHours()).padStart(2, "0")}:${String(ag.getMinutes()).padStart(2, "0")}`;
@@ -147,7 +149,7 @@ form.addEventListener("submit", e => {
     horaFim: form.horaFim.value || null, passos };
   if (editando) atualizar(editando.id, { ...dados, cat: trab ? c : deleteField() });
   else criar({ ...dados, ...(trab ? { cat: c } : {}), feito: false });
-  dlg.close();
+  dlg.close(); aviso(editando ? "Tarefa atualizada ✓" : "Tarefa criada ✓");
 });
 $("#f-cancelar").addEventListener("click", () => dlg.close());
 $("#f-excluir").addEventListener("click", () => {
@@ -158,28 +160,32 @@ $("#f-excluir").addEventListener("click", () => {
 function cliqueLista(e) {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const item = cache.get(b.closest(".item")?.dataset.id); if (!item) return;
-  if (item.tipo === "conta") { import("./areas/financas/fin.js").then(m => (b.dataset.act === "toggle" ? m.baixarItem(item) : m.editarItem(item))); return; }
-  if (item.tipo === "prova") { if (b.dataset.act === "editar") abrirProvaLazy(provas.find(p => p.id === item.provaId)); return; }
-  if (item.tipo === "estudo") { if (b.dataset.act === "editar") import("./areas/estudos/foco.js").then(m => m.abrirSessao(item)); return; }
+  acaoItem(item, b.dataset.act, b.dataset.i);
+}
+// Toque num item (também usado pela busca): concluir, editar ou marcar passo. Quem conclui recebe aviso com "Desfazer".
+export function acaoItem(item, act, passo) {
+  if (item.tipo === "conta") { import("./areas/financas/fin.js").then(m => (act === "toggle" ? m.baixarItem(item) : m.editarItem(item))); return; }
+  if (item.tipo === "prova") { if (act === "editar") abrirProvaLazy(provas.find(p => p.id === item.provaId)); return; }
+  if (item.tipo === "estudo") { if (act === "editar") import("./areas/estudos/foco.js").then(m => m.abrirSessao(item)); return; }
   if (item.tipo === "remedio") {
-    if (b.dataset.act === "toggle") marcarTomado(item.medId, item.data, item.hora, !item.feito);
-    else if (b.dataset.act === "editar") abrirMed(item.medId);
+    if (act === "toggle") {
+      marcarTomado(item.medId, item.data, item.hora, !item.feito);
+      aviso(item.feito ? "Desmarcado" : `${item.titulo}: ${item.cat && item.cat !== "remedio" ? "feito" : "tomado"} ✓`, () => marcarTomado(item.medId, item.data, item.hora, item.feito));
+    } else if (act === "editar") abrirMed(item.medId);
     return;
   }
-  if (b.dataset.act === "toggle") atualizar(item.id, { feito: !item.feito });
-  else if (b.dataset.act === "editar") abrir(item);
-  else if (b.dataset.act === "passo") {
-    const ps = item.passos.map((p, n) => n === +b.dataset.i ? { ...p, f: !p.f } : p);
-    atualizar(item.id, { passos: ps });
-  }
+  if (act === "toggle") { atualizar(item.id, { feito: !item.feito }); aviso(item.feito ? "Tarefa reaberta" : "Tarefa concluída ✓", () => atualizar(item.id, { feito: item.feito })); }
+  else if (act === "editar") abrir(item);
+  else if (act === "passo") atualizar(item.id, { passos: item.passos.map((p, n) => (n === +passo ? { ...p, f: !p.f } : p)) });
 }
+export function abrirItem(item) { guardar([item]); acaoItem(item, "editar"); }
 
 export function iniciarAgenda(o = {}) {
   opcoes = { meds: o.meds ?? true, humor: o.humor ?? true, fin: o.fin ?? false };
   document.querySelectorAll("[data-modf]").forEach(el => (el.hidden = !prefs().mods[el.dataset.modf]));
   if (prefs().mods.estudos) atualizarCartoes();
   const h = iso(new Date());
-  offHoje = observar(h, h, x => { itensHoje = x; guardar(x); renderHoje(); });
+  offHoje = observar(h, h, x => { itensHoje = x; guardar(x); primeiraLeitura = true; renderHoje(); });
   offMeds = !opcoes.meds ? null : observarMeds(m => { meds = m; setMeds(m); renderHoje(); renderCal(); gancho(meds, logsHoje, extrasContas()); });
   offLH = !opcoes.meds ? null : observarLogs(h, h, l => { logsHoje = l; renderHoje(); gancho(meds, logsHoje, extrasContas()); });
   relogio = setInterval(renderHoje, 60000);
@@ -193,7 +199,7 @@ export function iniciarAgenda(o = {}) {
 }
 export function pararAgenda() {
   [offHoje, offCal, offMeds, offLH, offLC, offMC, offCT, offFH, offFC, offMH].forEach(f => f?.()); clearInterval(relogio); offProv?.(); offProv = null; offsFin.forEach(f => f()); offsFinCal.forEach(f => f()); offsFin = []; offsFinCal = [];
-  cache.clear(); itensHoje = itensCal = []; meds = logsHoje = logsCal = recs = cartoesFin = fatHoje = fatCal = finHoje = finCal = moodsHoje = provas = [];
+  cache.clear(); itensHoje = itensCal = []; meds = logsHoje = logsCal = recs = cartoesFin = fatHoje = fatCal = finHoje = finCal = moodsHoje = provas = []; primeiraLeitura = false;
 }
 
 $("#lista-hoje").addEventListener("click", cliqueLista);
@@ -227,3 +233,5 @@ function renderProvas() {
 }
 $("#provas-lista").addEventListener("click", e => { const b = e.target.closest("[data-prova]"); if (b) abrirProvaLazy(provas.find(p => p.id === b.dataset.prova)); });
 $("#prova-nova").addEventListener("click", () => abrirProvaLazy(null, iso(estado.ref)));
+
+document.addEventListener("prefs-mudou", () => renderHoje());

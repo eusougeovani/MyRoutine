@@ -2,6 +2,7 @@ import { observarMoods, salvarMood, removerMood } from "./dados.js";
 import { iso, somarDias, inicioSemana, fmt } from "./datas.js";
 import { NIVEIS, TAGS, media, nivelDe, emojiDe } from "./humor-base.js";
 import { esc } from "./lista.js";
+import { aviso } from "./avisos.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const form = $("#humor-form");
@@ -20,7 +21,7 @@ form.addEventListener("submit", e => {
   const ag = new Date(), p = n => String(n).padStart(2, "0");
   salvarMood({ data: iso(ag), hora: `${p(ag.getHours())}:${p(ag.getMinutes())}`, nivel: +form.nivel.value,
     tags: [...form.querySelectorAll('[name="tag"]:checked')].map(c => c.value), nota: form.nota.value.trim() });
-  form.reset(); $("#humor-ok").hidden = false;
+  form.reset(); $("#humor-ok").hidden = false; aviso("Humor registrado ✓");
 });
 
 function renderHoje() {

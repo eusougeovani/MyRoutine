@@ -4,6 +4,7 @@ import { ocorrencias } from "../../meds.js";
 import { iso, somarDias } from "../../datas.js";
 import { itemHTML, esc } from "../../lista.js";
 import { abrirMed } from "../../meds-ui.js";
+import { aviso } from "../../avisos.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const p2 = n => String(n).padStart(2, "0"), L = ["D", "S", "T", "Q", "Q", "S", "S"];
@@ -35,7 +36,7 @@ function render() {
 $("#rm-hoje").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const it = hoje.find(x => x.id === b.closest(".item")?.dataset.id); if (!it) return;
-  if (b.dataset.act === "toggle") marcarTomado(it.medId, it.data, it.hora, !it.feito); else abrirMed(it.medId);
+  if (b.dataset.act === "toggle") { marcarTomado(it.medId, it.data, it.hora, !it.feito); aviso(it.feito ? "Desmarcado" : `${it.titulo}: tomado ✓`, () => marcarTomado(it.medId, it.data, it.hora, it.feito)); } else abrirMed(it.medId);
 });
 $("#rm-lista").addEventListener("click", e => { const b = e.target.closest("[data-med]"); if (b) abrirMed(b.dataset.med); });
 $("#rm-novo").addEventListener("click", () => abrirMed(null));

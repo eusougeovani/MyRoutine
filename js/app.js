@@ -3,6 +3,11 @@ import { iniciarAgenda, pararAgenda, novaTarefa, aoMudarMeds } from "./agenda.js
 import { abrirMed } from "./meds-ui.js";
 import { iso, inicioSemana, somarDias } from "./datas.js";
 import { atualizarClima } from "./clima.js";
+import { iniciarToast } from "./toast.js";
+import { iniciarRapido } from "./rapido.js";
+import { iniciarBusca, abrirBusca } from "./busca.js";
+import { iniciarGestos } from "./gestos.js";
+import { aviso } from "./avisos.js";
 import { iniciarTrabalho, pararTrabalho } from "./trabalho.js";
 import { prefs, aplicar, salvar } from "./prefs.js";
 import { abrirConfig } from "./config-ui.js";
@@ -35,7 +40,7 @@ function sob(view) {
   if (view === "humor" && !iniciados.has(view)) { iniciados.add(view); iniciarHumor(); }
   if (view === "trabalho" && !iniciados.has(view)) { iniciados.add(view); iniciarTrabalho(); }
   if (view === "estudos") { const novo = !iniciados.has(view); iniciados.add(view); area("estudos").then(m => { if (novo) m.iniciarFoco(); m.aoMostrar(); }); }
-  if (view === "financas" && !iniciados.has(view)) { iniciados.add(view); area("financas").then(m => m.iniciarFin()); }
+  if (view === "financas") { const novo = !iniciados.has(view); iniciados.add(view); area("financas").then(m => { if (novo) m.iniciarFin(); m.aoMostrar?.(); }); }
   if (view === "remedios" && !iniciados.has(view)) { iniciados.add(view); area("remedios").then(m => m.iniciarRemedios()); }
   if (view === "relatorio" && !iniciados.has(view)) { iniciados.add(view); area("relatorio").then(m => m.iniciarRelatorio()); }
 }
@@ -49,8 +54,7 @@ function rotear() {
   sob(view);
   if (view === "mais") { pintarRapidos(); pintarRelogio(true); }
   $$("[data-view]").forEach(s => (s.hidden = s.dataset.view !== view));
-  $$("[data-nav]").forEach(a =>
-    a.dataset.nav === (["trabalho", "estudos", "financas", "remedios", "relatorio"].includes(view) ? "mais" : view) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  marcarNav(view);
   $("#titulo-tela").textContent = TITULOS[view];
   $("#conteudo").scrollTo?.(0, 0); window.scrollTo(0, 0);
 }
@@ -67,7 +71,6 @@ function atualizarDia(nome) {
 /* ---------- Folha "+" (placeholder das próximas etapas) ---------- */
 const folha = $("#folha");
 $("#btn-novo").addEventListener("click", () => folha.showModal());
-$("#btn-fechar").addEventListener("click", () => folha.close());
 $("#novo-tarefa").addEventListener("click", () => { folha.close(); novaTarefa(); });
 $("#novo-remedio").addEventListener("click", () => { folha.close(); abrirMed(null); });
 $("#novo-humor").addEventListener("click", () => {
@@ -91,6 +94,7 @@ $("#mais-humor").addEventListener("click", () => { location.hash = "#humor"; set
 $("#mais-tarefa").addEventListener("click", () => novaTarefa());
 $("#mais-cal").addEventListener("click", () => (location.hash = "#calendario"));
 $("#mais-rel").addEventListener("click", () => (location.hash = "#relatorio"));
+$("#mais-busca").addEventListener("click", () => abrirBusca());
 $("#mais-depois").addEventListener("click", () => {
   location.hash = "#hoje";
   setTimeout(() => { const d = $("#entrada"); d.open = true; d.scrollIntoView({ behavior: "smooth" }); d.querySelector("input")?.focus(); }, 120);
@@ -146,7 +150,7 @@ aoMudarUsuario(user => {
   $("#tela-login").hidden = !!user;
   $("#tela-app").hidden = !user;
   if (user) {
-    $("#usuario-info").textContent = user.email || ""; $("#perfil-nome").textContent = user.displayName || "Minha conta"; pintarAvatar(user); rodarClima();
+    $("#usuario-info").textContent = user.email || ""; $("#perfil-nome").textContent = user.displayName || "Minha conta"; pintarAvatar(user); rodarClima(); onboarding();
     atualizarDia(user.displayName);
     iniciarAgenda({ meds: mods.remedios, fin: mods.financas }); iniciarPendencias(); rotear();
   } else { pararAgenda(); pararHumor(); pararTrabalho(); areas.estudos?.pararFoco(); areas.financas?.pararFin(); areas.remedios?.pararRemedios(); areas.relatorio?.pararRelatorio(); pararPendencias(); iniciados.clear(); }
@@ -191,3 +195,56 @@ elClima.addEventListener("click", async e => {
   const p = prefs(); p.clima = 1; salvar(p);
   if (!(await atualizarClima(elClima, 1, { pedir: true }))) { p.clima = 0; salvar(p); }
 });
+
+/* =====================================================================
+   UX: barra personalizável, botão voltar, avisos, busca, gestos e boas-vindas
+   ===================================================================== */
+const I = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const SLOTS = {
+  humor: ["#humor", "Humor", I('<circle cx="12" cy="12" r="9"/><path d="M8.5 14q3.5 3 7 0"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/>')],
+  estudos: ["#estudos", "Estudos", I('<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10.5V15c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/>')],
+  financas: ["#financas", "Finanças", I('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>')],
+  remedios: ["#remedios", "Remédios", I('<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.2 14.8l5.6-5.6"/>')],
+  trabalho: ["#trabalho", "Trabalho", I('<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>')]
+};
+const viewAtual = () => (TITULOS[location.hash.slice(1)] ? location.hash.slice(1) : "hoje");
+// Item ativo da barra e botão "voltar" (aparece fora das telas principais; o botão "voltar" do Android também funciona)
+function marcarNav(view) {
+  const slot = $("[data-slot]").dataset.nav, MAIS = ["trabalho", "estudos", "financas", "remedios", "relatorio", "humor"];
+  const alvo = view === slot ? view : MAIS.includes(view) ? "mais" : view;
+  $$("[data-nav]").forEach(a => (a.dataset.nav === alvo ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  $("#voltar").hidden = ["hoje", "calendario", "mais", slot].includes(view);
+}
+function pintarBarra() {   // o 4º atalho da barra é escolhido nas Configurações
+  let k = prefs().atalho; if (!SLOTS[k] || (k !== "humor" && !mods[k])) k = "humor";
+  const a = $("[data-slot]"); a.href = SLOTS[k][0]; a.dataset.nav = k; a.innerHTML = `${SLOTS[k][2]}<span>${SLOTS[k][1]}</span>`; marcarNav(viewAtual());
+}
+document.addEventListener("prefs-mudou", pintarBarra); pintarBarra();
+$("#voltar").addEventListener("click", () => (history.length > 1 ? history.back() : (location.hash = "#hoje")));
+
+// Tela vazia do Hoje: ações para começar
+document.querySelectorAll("[data-guia]").forEach(b => b.addEventListener("click", () => {
+  const a = b.dataset.guia;
+  if (a === "tarefa") novaTarefa(); else if (a === "humor") location.hash = "#humor"; else if (a === "remedio") abrirMed(null);
+  else if (a === "conta") { sessionStorage.setItem("mr.faba", "contas"); location.hash = "#financas"; }
+}));
+
+// Primeira vez: escolher o que quer ver (Hoje, Calendário e Humor sempre ficam)
+const onb = $("#onb-dlg");
+function onboarding() {
+  if (prefs().onb) return;
+  onb.querySelectorAll("[data-onb]").forEach(c => (c.checked = !!mods[c.dataset.onb]));
+  setTimeout(() => { if (!onb.open) onb.showModal(); }, 700);
+}
+$("#onb-ok").addEventListener("click", () => {
+  const p = prefs(); let mudou = false;
+  onb.querySelectorAll("[data-onb]").forEach(c => { if (p.mods[c.dataset.onb] !== c.checked) mudou = true; p.mods[c.dataset.onb] = c.checked; });
+  p.onb = true; salvar(p); onb.close(); if (mudou) location.reload();
+});
+$("#onb-pular").addEventListener("click", () => onb.close());
+onb.addEventListener("close", () => { const p = prefs(); if (!p.onb) { p.onb = true; salvar(p); } });
+
+iniciarToast(); iniciarRapido(); iniciarBusca(); iniciarGestos();
+document.querySelectorAll("dialog.folha").forEach(d => { const h = d.querySelector("h3"); if (h && d.id) { h.id ||= `${d.id}-t`; d.setAttribute("aria-labelledby", h.id); } });   // leitores de tela anunciam o título
+let ultimoErro = 0;   // falha inesperada (rede, permissão): avisa em vez de ficar em silêncio
+window.addEventListener("unhandledrejection", () => { if (Date.now() - ultimoErro > 5000) { ultimoErro = Date.now(); aviso("Não consegui concluir agora. Verifique a internet e tente de novo."); } });
