@@ -22,7 +22,8 @@ service cloud.firestore {
 
     // ---------- Tarefas (e, depois, trabalho/estudo) ----------
     function itemValido(d) {
-      return d.keys().hasOnly(['tipo', 'titulo', 'data', 'hora', 'horaFim', 'cat', 'passos', 'feito', 'min', 'humor', 'nota', 'criadoEm'])
+      return d.keys().hasOnly(['tipo', 'titulo', 'data', 'hora', 'horaFim', 'cat', 'passos', 'feito', 'min', 'humor', 'nota', 'repete', 'criadoEm'])
+        && (!('repete' in d) || d.repete in ['dia', 'util', 'semana'])
         && d.keys().hasAll(['tipo', 'titulo', 'data', 'feito'])
         && d.tipo in ['tarefa', 'trabalho', 'estudo']
         && textoOk(d.titulo, 120)
@@ -62,7 +63,9 @@ service cloud.firestore {
 
     // ---------- Humor (check-ins) ----------
     function moodValido(d) {
-      return d.keys().hasOnly(['data', 'hora', 'nivel', 'tags', 'nota', 'criadoEm'])
+      return d.keys().hasOnly(['data', 'hora', 'nivel', 'tags', 'nota', 'energia', 'estimulo', 'criadoEm'])
+        && (!('energia' in d) || (d.energia is int && d.energia >= 0 && d.energia <= 100))
+        && (!('estimulo' in d) || d.estimulo in ['hipo', 'medida', 'hiper'])
         && d.keys().hasAll(['data', 'hora', 'nivel'])
         && dataOk(d.data) && horaOk(d.hora)
         && d.nivel is int && d.nivel >= 1 && d.nivel <= 5

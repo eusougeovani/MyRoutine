@@ -495,3 +495,12 @@ html[data-simples="1"] #painel{display:none}
 .pap .pap-forte{min-height:64px;background:var(--acento);border-color:var(--acento);color:var(--acento-sobre);font-weight:600}
 .pap .pap-leve{border:0;background:none}
 .guiar{min-height:44px;border:0;background:var(--acento-fundo);color:var(--acento-tinta);border-radius:var(--r-p);padding:0 16px;font:inherit;font-weight:600}
+
+/* Hoje em linha do tempo */
+.hero-art{display:none}
+.barra__novo{margin-top:0}
+.tempo>li{position:relative;margin-left:52px;background:var(--superficie-2);border-radius:var(--r-m)}
+.tempo>li::before{content:attr(data-h);position:absolute;left:-52px;top:14px;font-size:var(--t-pequeno);color:var(--tinta-fraca)}
+.tempo>.item--trabalho{background:var(--azul-fundo)}
+.tempo>.item--remedio{background:var(--verde-fundo)}
+.tempo>.item--conta,.tempo>.item--prova{background:var(--laranja-fundo)}

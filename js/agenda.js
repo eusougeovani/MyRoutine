@@ -1,4 +1,4 @@
-import { observar, criar, atualizar, remover, deleteField, observarMeds, observarLogs, marcarTomado, observarMoods, observarRec, observarMov, observarCartoesFin, observarFaturas, contarCartoes, observarProvas } from "./dados.js";
+import { observar, criar, criarRapido, atualizar, remover, deleteField, observarMeds, observarLogs, marcarTomado, observarMoods, observarRec, observarMov, observarCartoesFin, observarFaturas, contarCartoes, observarProvas } from "./dados.js";
 import { humorPorDia } from "./humor-base.js";
 import { ocorrencias } from "./meds.js";
 import { setMeds, abrirMed } from "./meds-ui.js";
@@ -64,7 +64,8 @@ function renderHoje() {
   const prox = pend[0];
   const pr = proximaProva();
   $("#agora").innerHTML = pr ? `Próxima prova: <strong>${esc(pr.titulo)}</strong> · ${emDias(diasAte(iso(new Date()), pr.data))}` : !o.length ? "Dia livre por aqui" : prox ? `Próximo: <strong>${prox.hora ? prox.hora + " · " : ""}${esc(prox.titulo)}</strong>` : "Tudo certo por hoje";
-  $("#lista-hoje").innerHTML = listaHTML(oAll.filter(i => !atras.includes(i)));
+  const linha = oAll.filter(i => !atras.includes(i));
+  $("#lista-hoje").innerHTML = linha.length ? `<ul class="itens tempo">${linha.map(i => itemHTML(i).replace("<li ", `<li data-h="${i.hora || "livre"}" `)).join("")}</ul>` : "";
   $("#vazio-hoje").hidden = o.length > 0;
   renderPainel(resumo(), prefs().mods);
 }
@@ -135,6 +136,7 @@ function abrir(item, data, cat = "tarefa") {
   form.hora.value = item?.hora || ""; form.horaFim.value = item?.horaFim || "";
   form.cat.value = item ? (item.tipo === "trabalho" ? (item.cat || "bloco") : "tarefa") : cat;
   form.passos.value = (item?.passos || []).map(p => p.t).join("\n");
+  form.repete.value = item?.repete || "";
   $("#f-excluir").hidden = !item;
   dlg.showModal(); form.titulo.focus();
 }
@@ -147,8 +149,8 @@ form.addEventListener("submit", e => {
   const c = form.cat.value, trab = c !== "tarefa";
   const dados = { tipo: trab ? "trabalho" : "tarefa", titulo, data: form.data.value, hora: form.hora.value || null,
     horaFim: form.horaFim.value || null, passos };
-  if (editando) atualizar(editando.id, { ...dados, cat: trab ? c : deleteField() });
-  else criar({ ...dados, ...(trab ? { cat: c } : {}), feito: false });
+  if (editando) atualizar(editando.id, { ...dados, cat: trab ? c : deleteField(), repete: form.repete.value || deleteField() });
+  else criar({ ...dados, ...(trab ? { cat: c } : {}), ...(form.repete.value ? { repete: form.repete.value } : {}), feito: false });
   dlg.close(); aviso(editando ? "Tarefa atualizada ✓" : "Tarefa criada ✓");
 });
 $("#f-cancelar").addEventListener("click", () => dlg.close());
@@ -163,6 +165,25 @@ function cliqueLista(e) {
   acaoItem(item, b.dataset.act, b.dataset.i);
 }
 // Toque num item (também usado pela busca): concluir, editar ou marcar passo. Quem conclui recebe aviso com "Desfazer".
+function proximaData(item) {
+  const hoje = iso(new Date()), sem = item.repete === "semana";
+  let d = deIso(!sem && item.data < hoje ? hoje : item.data);
+  do d = somarDias(d, sem ? 7 : 1); while (iso(d) <= hoje || (item.repete === "util" && d.getDay() % 6 === 0));
+  return iso(d);
+}
+// Conclui e, se repetir, cria a próxima vez. Devolve a função de desfazer.
+function concluir(item, passos) {
+  const antes = { feito: false, passos: item.passos || [] };
+  if (!item.repete || item.data === "0000-00-00") { atualizar(item.id, { feito: true, passos }); return () => atualizar(item.id, antes); }
+  const { tipo, titulo, hora = null, horaFim = null, cat, repete } = item;
+  const id = criarRapido({ tipo, titulo, hora, horaFim, ...(cat ? { cat } : {}), repete, data: proximaData(item), feito: false, passos: passos.map(p => ({ ...p, f: false })) });
+  atualizar(item.id, { feito: true, passos, repete: deleteField() });
+  return () => { remover(id); atualizar(item.id, { ...antes, repete }); };
+}
+function marcarPassos(item, passos) {
+  if (!item.feito && passos.length && passos.every(p => p.f)) aviso("Rotina concluída ✓", concluir(item, passos));
+  else atualizar(item.id, { passos });
+}
 export function acaoItem(item, act, passo) {
   if (item.tipo === "conta") { import("./areas/financas/fin.js").then(m => (act === "toggle" ? m.baixarItem(item) : m.editarItem(item))); return; }
   if (item.tipo === "prova") { if (act === "editar") abrirProvaLazy(provas.find(p => p.id === item.provaId)); return; }
@@ -174,10 +195,13 @@ export function acaoItem(item, act, passo) {
     } else if (act === "editar") abrirMed(item.medId);
     return;
   }
-  if (act === "guiar") { import("./passo-a-passo.js").then(m => m.guiar(item, passos => atualizar(item.id, { passos }))); return; }
-  if (act === "toggle") { atualizar(item.id, { feito: !item.feito }); aviso(item.feito ? "Tarefa reaberta" : "Tarefa concluída ✓", () => atualizar(item.id, { feito: item.feito })); }
+  if (act === "guiar") { import("./passo-a-passo.js").then(m => m.guiar(item, passos => marcarPassos(item, passos))); return; }
+  if (act === "toggle") {
+    if (!item.feito) aviso("Tarefa concluída ✓", concluir(item, item.passos || []));
+    else { atualizar(item.id, { feito: false }); aviso("Tarefa reaberta", () => atualizar(item.id, { feito: true })); }
+  }
   else if (act === "editar") abrir(item);
-  else if (act === "passo") atualizar(item.id, { passos: item.passos.map((p, n) => (n === +passo ? { ...p, f: !p.f } : p)) });
+  else if (act === "passo") marcarPassos(item, item.passos.map((p, n) => (n === +passo ? { ...p, f: !p.f } : p)));
 }
 export function abrirItem(item) { guardar([item]); acaoItem(item, "editar"); }
 

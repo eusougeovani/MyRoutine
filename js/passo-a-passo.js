@@ -41,10 +41,16 @@ export function guiar(item, salvar) {
     };
     d.replaceChildren(barra, el("p", item.titulo), el("h2", texto), relogio,
       el("p", prox ? `Depois: ${prox.t}` : "Último passo"),
-      botao("Feito", () => { passos[n].f = true; salvar(passos.map(p => ({ ...p }))); mostrar(); }, "pap-forte"),
+      botao("Feito", () => { passos[n].f = true; salvar(passos.map(p => ({ ...p }))); transicao(); }, "pap-forte"),
       botao("Pular por agora", () => { pulados.add(n); mostrar(); }),
       botao("Respirar", respirar), botao("Ouvir", () => falar(texto)), sair);
     if (min) contar(min * 60);
+  }
+  function transicao() {
+    clearInterval(timer);
+    const p = passos.find((x, i) => !x.f && !pulados.has(i));
+    if (!p) return mostrar();
+    d.replaceChildren(el("h2", "Respire um pouco"), el("p", `A seguir: ${p.t}`), botao("Começar", mostrar, "pap-forte"), sair);
   }
   mostrar(); d.showModal();
 }

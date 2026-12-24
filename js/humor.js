@@ -20,7 +20,8 @@ form.addEventListener("submit", e => {
   e.preventDefault();
   const ag = new Date(), p = n => String(n).padStart(2, "0");
   salvarMood({ data: iso(ag), hora: `${p(ag.getHours())}:${p(ag.getMinutes())}`, nivel: +form.nivel.value,
-    tags: [...form.querySelectorAll('[name="tag"]:checked')].map(c => c.value), nota: form.nota.value.trim() });
+    tags: [...form.querySelectorAll('[name="tag"]:checked')].map(c => c.value), nota: form.nota.value.trim(),
+    ...(form.energia.value ? { energia: +form.energia.value } : {}), ...(form.estimulo.value ? { estimulo: form.estimulo.value } : {}) });
   form.reset(); $("#humor-ok").hidden = false; aviso("Humor registrado ✓");
 });
 
@@ -30,6 +31,7 @@ function renderHoje() {
     const n = nivelDe(m.nivel);
     return `<li class="reg"><span class="reg__e" aria-hidden="true">${n.e}</span>
       <div class="reg__c"><strong>${m.hora} · ${n.r}</strong>
+      ${m.energia != null ? `<span class="muted">Energia ${m.energia}%</span>` : ""}${m.estimulo ? `<span class="muted">Estímulo: ${{ hipo: "pouco", medida: "na medida", hiper: "demais" }[m.estimulo]}</span>` : ""}
       ${m.tags?.length ? `<span class="muted">${m.tags.map(esc).join(", ")}</span>` : ""}
       ${m.nota ? `<p>${esc(m.nota)}</p>` : ""}</div>
       <button class="btn btn--fantasma" data-del="${m.id}" aria-label="Apagar registro das ${m.hora}">Apagar</button></li>`;
