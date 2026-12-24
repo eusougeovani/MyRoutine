@@ -1,16 +1,15 @@
 // "Pausa" (respiração e ruído marrom) e "Ouvir texto" (leitura em voz alta). Tudo no aparelho.
-const menu = document.querySelector("#mais-busca")?.parentElement;
-function janela(nome, html) {
+function janela(nome, grupo, html) {
   const d = document.createElement("dialog"); d.className = "pap"; d.setAttribute("aria-label", nome);
   d.innerHTML = `<h2>${nome}</h2>${html}<button type="button" class="pap-leve" data-sair>Sair</button>`;
   document.body.append(d); d.querySelector("[data-sair]").onclick = () => d.close();
   const b = document.createElement("button"); b.type = "button"; b.className = "menu__i"; b.innerHTML = `<span class="menu__t">${nome}</span><span class="menu__chev" aria-hidden="true">›</span>`;
-  b.onclick = () => d.showModal(); menu?.append(b);
+  b.onclick = () => d.showModal(); document.getElementById(grupo)?.append(b);
   return d;
 }
 
 /* ---------- Pausa ---------- */
-const p = janela("Pausa", `<p class="pap-tempo" data-fase>Quando quiser</p><button type="button" class="pap-forte" data-resp>Começar a respirar</button><button type="button" data-som aria-pressed="false">Ligar ruído marrom</button>`);
+const p = janela("Pausa", "g-cuidar", `<p class="pap-tempo" data-fase>Quando quiser</p><button type="button" class="pap-forte" data-resp>Começar a respirar</button><button type="button" data-som aria-pressed="false">Ligar ruído marrom</button>`);
 const fase = p.querySelector("[data-fase]"), som = p.querySelector("[data-som]");
 let timer, audio;
 p.querySelector("[data-resp]").onclick = () => {
@@ -31,7 +30,7 @@ som.onclick = () => {
 p.addEventListener("close", () => { clearInterval(timer); fase.textContent = "Quando quiser"; calar(); });
 
 /* ---------- Ouvir texto ---------- */
-const l = janela("Ouvir texto", `<textarea rows="8" placeholder="Cole o texto aqui" aria-label="Texto para ouvir"></textarea><label>Arquivo .txt <input type="file" accept=".txt,text/plain"></label><label>Velocidade <input type="range" min="0.7" max="2" step="0.1" value="1"></label><p data-st role="status"></p><button type="button" class="pap-forte" data-tocar>Ouvir</button><button type="button" data-pausar>Pausar</button><button type="button" data-inicio>Voltar ao início</button>`);
+const l = janela("Ouvir texto", "g-fazer", `<textarea rows="8" placeholder="Cole o texto aqui" aria-label="Texto para ouvir"></textarea><label>Arquivo .txt <input type="file" accept=".txt,text/plain"></label><label>Velocidade <input type="range" min="0.7" max="2" step="0.1" value="1"></label><p data-st role="status"></p><button type="button" class="pap-forte" data-tocar>Ouvir</button><button type="button" data-pausar>Pausar</button><button type="button" data-inicio>Voltar ao início</button>`);
 const area = l.querySelector("textarea"), vel = l.querySelector('[type="range"]'), st = l.querySelector("[data-st]");
 let partes = [], pos = 0, vez = 0;
 try { area.value = localStorage.getItem("ler-texto") || ""; } catch {}

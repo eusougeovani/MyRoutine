@@ -12,6 +12,6 @@ export function aplicar(p = prefs()) {
   const h = document.documentElement;
   h.dataset.texto = p.texto; h.dataset.suave = p.suave ? "1" : "0"; h.dataset.calmo = p.calmo ? "1" : "0"; h.dataset.tema = p.tema; h.dataset.simples = p.simples ? "1" : "0";
   // cor da barra do navegador: segue o tema escolhido (no automático, volta ao que o HTML define)
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.orig ??= m.content; m.content = p.tema === "auto" ? m.dataset.orig : p.tema === "claro" ? "#f9f7fc" : "#17112b"; });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.orig ??= m.content; m.content = p.tema === "auto" ? m.dataset.orig : p.tema === "claro" ? "#fbf8f2" : "#1a0f26"; });
 }
 export function salvar(p) { try { localStorage.setItem(K, JSON.stringify(p)); } catch {} aplicar(p); document.dispatchEvent(new CustomEvent("prefs-mudou")); }

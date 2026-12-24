@@ -57,3 +57,8 @@ html[data-tema="escuro"][data-suave="1"]{--tinta:#d9cef2; --tinta-suave:#a99bcb;
 html[data-texto="g"]{font-size:112.5%}
 html[data-texto="gg"]{font-size:125%}
 html[data-calmo="1"] *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+
+/* Paleta do LuminaBoard: ameixa no texto, ouro na ação, lilás só em detalhes */
+:root{--bg:#fbf8f2; --superficie:#ffffff; --superficie-2:#f5f1e8; --borda:#ebe4d6; --borda-forte:#d8ceba; --tinta:#241533; --tinta-suave:#574a66; --tinta-fraca:#6d6179; --acento:#55366f; --acento-forte:#3a2456; --acento-tinta:#55366f; --acento-sobre:#ffffff; --acento-fundo:#efe6fa; --cor-barra:#fbf8f2; --hero-grad:#2b1a42; --player-grad:#2b1a42; --ouro:#f4c94a; --sobre-ouro:#241533;}
+:root[data-tema="escuro"]{--bg:#1a0f26; --superficie:#2b1a42; --superficie-2:#35224f; --borda:#432c63; --borda-forte:#55366f; --tinta:#fbf5e8; --tinta-suave:#d8cce8; --tinta-fraca:#b7a8cc; --acento:#f4c94a; --acento-forte:#e0a62e; --acento-tinta:#ffe28f; --acento-sobre:#241533; --acento-fundo:#432c63; --cor-barra:#1a0f26; --hero-grad:#35224f; --player-grad:#35224f;}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--bg:#1a0f26; --superficie:#2b1a42; --superficie-2:#35224f; --borda:#432c63; --borda-forte:#55366f; --tinta:#fbf5e8; --tinta-suave:#d8cce8; --tinta-fraca:#b7a8cc; --acento:#f4c94a; --acento-forte:#e0a62e; --acento-tinta:#ffe28f; --acento-sobre:#241533; --acento-fundo:#432c63; --cor-barra:#1a0f26; --hero-grad:#35224f; --player-grad:#35224f;}}

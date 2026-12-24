@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Routine</title>
-<meta name="theme-color" content="#f9f7fc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17112B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a0f26" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -78,7 +78,6 @@
         </div>
       </div>
       <div id="pendentes" class="pendentes"></div>
-      <div id="painel" class="painel" aria-busy="true"><div class="kpi-card sk" aria-hidden="true"></div><div class="kpi-card sk" aria-hidden="true"></div><div class="kpi-card sk" aria-hidden="true"></div><div class="kpi-card sk" aria-hidden="true"></div></div>
       <div id="vazio-hoje" class="vazio" hidden>
         <p><strong>Seu dia está livre.</strong></p><p class="muted">Comece por uma destas ações:</p>
         <div class="guia"><button class="guia__b" data-guia="tarefa">Anotar uma tarefa</button><button class="guia__b" data-guia="humor">Registrar como estou</button>
@@ -86,6 +85,7 @@
       </div>
       <h3 class="sec" id="agenda-t">Agenda de hoje</h3>
       <div id="lista-hoje"></div>
+      <div id="painel" class="painel" aria-busy="true"><div class="kpi-card sk" aria-hidden="true"></div><div class="kpi-card sk" aria-hidden="true"></div><div class="kpi-card sk" aria-hidden="true"></div><div class="kpi-card sk" aria-hidden="true"></div></div>
       <div id="atrasadas"></div>
       <details id="entrada" class="entrada">
         <summary>Para depois<span id="entrada-n"></span></summary>
@@ -248,17 +248,23 @@
       <div class="lista">
         <div class="perfil"><span class="avatar avatar--g" data-avatar></span><div class="perfil__tx"><strong id="perfil-nome">Minha conta</strong><span class="pill" id="usuario-info"></span></div></div>
         <div class="relogio"><div class="relogio__h" id="relogio-h">--:--</div><p class="relogio__d" id="relogio-d"></p><div class="semana" id="relogio-semana"></div></div>
-        <p class="menu__rot">Áreas</p>
-        <div class="menu">
-          <button class="menu__i " data-area="estudos" data-nome="Estudos"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10.5V15c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/></svg></span><span class="menu__t">Estudos<small class="menu__s"></small></span><span class="menu__chev" aria-hidden="true">›</span></button>
-          <button class="menu__i " data-area="financas" data-nome="Finanças"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><span class="menu__t">Finanças<small class="menu__s"></small></span><span class="menu__chev" aria-hidden="true">›</span></button>
-          <button class="menu__i " data-area="trabalho" data-nome="Trabalho"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span class="menu__t">Trabalho<small class="menu__s"></small></span><span class="menu__chev" aria-hidden="true">›</span></button>
+        <p class="menu__rot">Cuidar de mim</p>
+        <div class="menu" id="g-cuidar">
+          <button class="menu__i " id="mais-humor"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14q3.5 3 7 0"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg></span><span class="menu__t">Registrar humor</span><span class="menu__chev" aria-hidden="true">›</span></button>
           <button class="menu__i " data-area="remedios" data-nome="Remédios"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.2 14.8l5.6-5.6"/></svg></span><span class="menu__t">Remédios<small class="menu__s"></small></span><span class="menu__chev" aria-hidden="true">›</span></button>
+        </div>
+        <p class="menu__rot">Fazer</p>
+        <div class="menu" id="g-fazer">
+          <button class="menu__i " data-area="trabalho" data-nome="Trabalho"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span class="menu__t">Trabalho<small class="menu__s"></small></span><span class="menu__chev" aria-hidden="true">›</span></button>
+          <button class="menu__i " data-area="estudos" data-nome="Estudos"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10.5V15c0 1.2 2.2 2.5 5 2.5s5-1.3 5-2.5v-4.5"/></svg></span><span class="menu__t">Estudos<small class="menu__s"></small></span><span class="menu__chev" aria-hidden="true">›</span></button>
+        </div>
+        <p class="menu__rot">Dinheiro</p>
+        <div class="menu" id="g-dinheiro">
+          <button class="menu__i " data-area="financas" data-nome="Finanças"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><span class="menu__t">Finanças<small class="menu__s"></small></span><span class="menu__chev" aria-hidden="true">›</span></button>
         </div>
         <p class="menu__rot">Rápido</p>
         <div class="menu">
           <button class="menu__i " id="mais-busca"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><span class="menu__t">Buscar no app</span><span class="menu__chev" aria-hidden="true">›</span></button>
-          <button class="menu__i " id="mais-humor"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14q3.5 3 7 0"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg></span><span class="menu__t">Registrar humor</span><span class="menu__chev" aria-hidden="true">›</span></button>
           <button class="menu__i " id="mais-tarefa"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="menu__t">Nova tarefa</span><span class="menu__chev" aria-hidden="true">›</span></button>
           <button class="menu__i " id="mais-depois"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/></svg></span><span class="menu__t">Para depois</span><span class="menu__chev" aria-hidden="true">›</span></button>
           <button class="menu__i " id="mais-cal"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="menu__t">Calendário</span><span class="menu__chev" aria-hidden="true">›</span></button>
