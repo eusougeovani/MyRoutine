@@ -8,8 +8,8 @@
   --azul:#5282cc; --azul-t:#3a68b3; --azul-fundo:#e8f0fb;
   --laranja:#c4682a; --laranja-t:#9a4f14; --laranja-fundo:#fbece0; --amarelo:#f4c94a;
   --alerta:#c95656; --alerta-t:#b23f3f; --alerta-fundo:rgba(201,86,86,.1);
-  --hero-grad:linear-gradient(120deg,#6a4d93 0%,#785aa2 55%,#8566b0 100%);
-  --player-grad:linear-gradient(150deg,#5f4584 0%,#6f5294 70%,#7f60aa 100%);
+  --hero-grad:#654690;
+  --player-grad:#5f4584;
   --hero-sombra:0 12px 30px rgba(106,77,147,.24);
   --sombra:0 2px 4px rgba(59,48,77,.04), 0 10px 26px rgba(59,48,77,.07);
   --sombra-leve:0 1px 2px rgba(59,48,77,.03), 0 4px 12px rgba(59,48,77,.04);
@@ -31,8 +31,8 @@ html[data-suave="1"]{--tinta:#51456a; --tinta-suave:#6b5f84; --borda:#efe9f6; --
     --azul:#7da7e6; --azul-t:#7da7e6; --azul-fundo:#1f2c47;
     --laranja:#eba06a; --laranja-t:#eba06a; --laranja-fundo:#44301f;
     --alerta:#e57f7f; --alerta-t:#e57f7f; --alerta-fundo:rgba(229,127,127,.14);
-    --hero-grad:linear-gradient(120deg,#5b4380 0%,#6f55a0 55%,#7a5fac 100%);
-    --player-grad:linear-gradient(150deg,#4b3670 0%,#5d4488 70%,#6a509a 100%);
+    --hero-grad:#654690;
+    --player-grad:#5f4584;
     --hero-sombra:0 12px 30px rgba(0,0,0,.35);
     --sombra:0 2px 4px rgba(0,0,0,.25), 0 10px 26px rgba(0,0,0,.28); --sombra-leve:0 1px 2px rgba(0,0,0,.25);
     --sombra-marca:0 8px 18px rgba(0,0,0,.35); --overlay:rgba(8,4,18,.6); --toast-bg:#eee7fc; --toast-tx:#1a1030; --cor-barra:#17112b;
@@ -47,8 +47,8 @@ html[data-suave="1"]{--tinta:#51456a; --tinta-suave:#6b5f84; --borda:#efe9f6; --
     --azul:#7da7e6; --azul-t:#7da7e6; --azul-fundo:#1f2c47;
     --laranja:#eba06a; --laranja-t:#eba06a; --laranja-fundo:#44301f;
     --alerta:#e57f7f; --alerta-t:#e57f7f; --alerta-fundo:rgba(229,127,127,.14);
-    --hero-grad:linear-gradient(120deg,#5b4380 0%,#6f55a0 55%,#7a5fac 100%);
-    --player-grad:linear-gradient(150deg,#4b3670 0%,#5d4488 70%,#6a509a 100%);
+    --hero-grad:#654690;
+    --player-grad:#5f4584;
     --hero-sombra:0 12px 30px rgba(0,0,0,.35);
     --sombra:0 2px 4px rgba(0,0,0,.25), 0 10px 26px rgba(0,0,0,.28); --sombra-leve:0 1px 2px rgba(0,0,0,.25);
     --sombra-marca:0 8px 18px rgba(0,0,0,.35); --overlay:rgba(8,4,18,.6); --toast-bg:#eee7fc; --toast-tx:#1a1030; --cor-barra:#17112b;

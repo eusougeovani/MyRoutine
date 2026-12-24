@@ -19,6 +19,6 @@ export function itemHTML(i) {
     ${i.tipo === "prova" ? '<span class="check check--ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span>' : `<button class="check" data-act="toggle"${i.tipo === "estudo" ? " disabled" : ""} aria-pressed="${!!i.feito}" aria-label="${i.feito ? "Desmarcar" : i.tipo === "remedio" ? (i.cat && i.cat !== "remedio" ? "Marcar como feito" : "Marcar como tomado") : i.tipo === "conta" ? "Marcar como paga" : "Concluir"}: ${esc(i.titulo)}"></button>`}
     <div class="item__corpo"><button class="item__texto" data-act="editar">
       <span class="muted">${rotuloItem(i)}</span><strong>${esc(i.titulo)}</strong>${i.sub ? `<span class="muted">${esc(i.sub)}</span>` : ""}
-      ${ps.length ? `<span class="muted">${feitos} de ${ps.length} passos</span>` : ""}</button>${passos}</div></li>`;
+      ${ps.length ? `<span class="muted">${feitos} de ${ps.length} passos</span>` : ""}</button>${passos}${ps.some(p => !p.f) ? `<button class="guiar" data-act="guiar">Um passo por vez</button>` : ""}</div></li>`;
 }
 export const listaHTML = a => a.length ? `<ul class="itens">${ordenar(a).map(itemHTML).join("")}</ul>` : "";

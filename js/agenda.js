@@ -174,6 +174,7 @@ export function acaoItem(item, act, passo) {
     } else if (act === "editar") abrirMed(item.medId);
     return;
   }
+  if (act === "guiar") { import("./passo-a-passo.js").then(m => m.guiar(item, passos => atualizar(item.id, { passos }))); return; }
   if (act === "toggle") { atualizar(item.id, { feito: !item.feito }); aviso(item.feito ? "Tarefa reaberta" : "Tarefa concluída ✓", () => atualizar(item.id, { feito: item.feito })); }
   else if (act === "editar") abrir(item);
   else if (act === "passo") atualizar(item.id, { passos: item.passos.map((p, n) => (n === +passo ? { ...p, f: !p.f } : p)) });
