@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v19";
+const CACHE_VERSION = "v20";
 const CACHE = `rotina-${CACHE_VERSION}`;
 const SHELL = [
   "./", "index.html", "config.json", "manifest.webmanifest",

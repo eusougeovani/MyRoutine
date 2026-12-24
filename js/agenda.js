@@ -100,22 +100,32 @@ function renderCal() {
   todosC.filter(filtroOk).forEach(i => (por[i.data] ||= []).push(i));
   const hum = humorPorDia(moodsCal);
 
+  const bloco = x => itemHTML(x).replace("<li ", `<li data-t="${x.tipo || "tarefa"}" `);
+  const lista = l => `<ul class="itens">${ordenar(l).map(bloco).join("")}</ul>`;
+  const hoje = iso(new Date());
   if (estado.modo === "dia") {
-    alvo.innerHTML = (hum[iso(estado.ref)] ? `<p class="muted">Humor do dia: ${hum[iso(estado.ref)]}</p>` : "") + (por[iso(estado.ref)]?.length ? listaHTML(por[iso(estado.ref)]) : `<div class="vazio"><p>Dia livre.</p></div>`) + `<button class="btn btn--fantasma" id="cal-add">Adicionar neste dia</button>${prefs().mods.estudos ? `<button class="btn btn--fantasma" id="cal-add-prova">Adicionar prova neste dia</button>` : ""}`;
+    const l = por[iso(estado.ref)] || [], h = x => +x.hora.slice(0, 2);
+    const com = l.filter(x => x.hora), sem = l.filter(x => !x.hora);
+    const ini = Math.min(7, ...com.map(h)), fim = Math.max(22, ...com.map(h));
+    alvo.innerHTML = (hum[iso(estado.ref)] ? `<p class="muted">Humor do dia: ${hum[iso(estado.ref)]}</p>` : "")
+      + `<div class="grade"><div class="hora"><span>Dia todo</span><div>${sem.length ? lista(sem) : ""}</div></div>`
+      + Array.from({ length: fim - ini + 1 }, (_, n) => {
+        const hr = ini + n, t = String(hr).padStart(2, "0") + ":00", deste = com.filter(x => h(x) === hr);
+        return `<div class="hora"><span>${t}</span><div>${deste.length ? lista(deste) : `<button class="vaga" data-hora="${t}" aria-label="Adicionar às ${t}"></button>`}</div></div>`;
+      }).join("") + "</div>";
   } else if (estado.modo === "semana") {
     const i0 = inicioSemana(estado.ref);
     alvo.innerHTML = Array.from({ length: 7 }, (_, n) => {
-      const d = somarDias(i0, n), l = por[iso(d)] || [];
-      return `<section class="dia"><h4>${fmt(d, { weekday: "long", day: "numeric" })}${hum[iso(d)] ? " " + hum[iso(d)] : ""}</h4>${l.length ? listaHTML(l) : `<p class="muted">Livre</p>`}</section>`;
+      const d = somarDias(i0, n), k = iso(d), l = por[k] || [];
+      return `<section class="agd ${k === hoje ? "agd--hoje" : ""}"><button class="agd__d" data-dia="${k}"><small>${fmt(d, { weekday: "short" }).replace(".", "")}</small><b>${d.getDate()}</b></button><div>${l.length ? lista(l) : `<p class="muted">Livre</p>`}</div></section>`;
     }).join("");
   } else {
     const r = estado.ref, prim = new Date(r.getFullYear(), r.getMonth(), 1), tot = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
-    const hoje = iso(new Date());
-    let h = `<div class="mes">${["S", "T", "Q", "Q", "S", "S", "D"].map(x => `<span class="mes__cab" aria-hidden="true">${x}</span>`).join("")}`;
+    let h = `<div class="mes gmes">${["S", "T", "Q", "Q", "S", "S", "D"].map(x => `<span class="mes__cab" aria-hidden="true">${x}</span>`).join("")}`;
     h += "<span></span>".repeat((prim.getDay() + 6) % 7);
     for (let d = 1; d <= tot; d++) {
-      const k = iso(new Date(r.getFullYear(), r.getMonth(), d)), n = por[k]?.length || 0;
-      h += `<button class="mes__dia ${k === hoje ? "mes__dia--hoje" : ""}" data-dia="${k}" aria-label="${d}, ${n ? n + " itens" : "livre"}">${d}<span class="mes__meta"><i class="${n ? "ponto" : ""}"></i>${hum[k] || ""}</span></button>`;
+      const k = iso(new Date(r.getFullYear(), r.getMonth(), d)), l = ordenar(por[k] || []);
+      h += `<button class="mes__dia ${k === hoje ? "mes__dia--hoje" : ""}" data-dia="${k}" aria-label="${d}, ${l.length ? l.length + " itens" : "livre"}"><b>${d}</b>${l.slice(0, 2).map(x => `<span class="ev" data-t="${x.tipo || "tarefa"}">${esc(x.titulo)}</span>`).join("")}${l.length > 2 ? `<small>+${l.length - 2}</small>` : ""}</button>`;
     }
     alvo.innerHTML = h + "</div>";
   }
@@ -232,6 +242,8 @@ $("#pendentes").addEventListener("click", cliqueLista);
 $("#cal-corpo").addEventListener("click", e => {
   if (e.target.closest("#cal-add")) { novaTarefa(iso(estado.ref)); return; }
   if (e.target.closest("#cal-add-prova")) { abrirProvaLazy(null, iso(estado.ref)); return; }
+  const v = e.target.closest("[data-hora]");
+  if (v) { novaTarefa(iso(estado.ref)); form.hora.value = v.dataset.hora; return; }
   const d = e.target.closest("[data-dia]");
   if (d) { estado = { modo: "dia", ref: deIso(d.dataset.dia) }; assinarCal(); return; }
   cliqueLista(e);

@@ -3,7 +3,7 @@ function janela(nome, grupo, html) {
   const d = document.createElement("dialog"); d.className = "pap"; d.setAttribute("aria-label", nome);
   d.innerHTML = `<h2>${nome}</h2>${html}<button type="button" class="pap-leve" data-sair>Sair</button>`;
   document.body.append(d); d.querySelector("[data-sair]").onclick = () => d.close();
-  const b = document.createElement("button"); b.type = "button"; b.className = "menu__i"; b.innerHTML = `<span class="menu__t">${nome}</span><span class="menu__chev" aria-hidden="true">›</span>`;
+  const b = document.createElement("button"); b.type = "button"; b.className = "menu__i"; b.innerHTML = `<span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><span class="menu__t">${nome}</span><span class="menu__chev" aria-hidden="true">›</span>`;
   b.onclick = () => d.showModal(); document.getElementById(grupo)?.append(b);
   return d;
 }

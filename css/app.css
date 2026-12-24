@@ -515,3 +515,43 @@ html[data-simples="1"] #painel{display:none}
 .barra a[aria-current="page"]{background:var(--acento-fundo);color:var(--acento-tinta);box-shadow:inset 0 -3px 0 var(--ouro)}
 .hero{border-bottom:4px solid var(--ouro);box-shadow:none}
 .tempo>.item--tarefa{background:var(--superficie);border-left:4px solid var(--acento)}
+
+/* Calendário */
+#cal-hoje{display:none}
+.grade .hora{display:grid;grid-template-columns:52px minmax(0,1fr);min-height:56px;border-top:1px solid var(--borda)}
+.hora>span{font-size:.75rem;color:var(--tinta-fraca);padding-top:4px}
+.hora>div{display:grid;padding:2px 0}
+.vaga{border:0;background:none;min-height:52px;width:100%}
+#cal-corpo .itens{gap:4px;margin:0}
+#cal-corpo .item{background:var(--superficie-2);border-left:4px solid var(--acento);border-radius:var(--r-p);box-shadow:none}
+#cal-corpo [data-t="trabalho"]{border-color:var(--azul)}
+#cal-corpo [data-t="remedio"]{border-color:var(--verde)}
+#cal-corpo [data-t="conta"],#cal-corpo [data-t="prova"]{border-color:var(--laranja)}
+.agd{display:grid;grid-template-columns:48px minmax(0,1fr);gap:var(--e3);padding:var(--e3) 0;border-top:1px solid var(--borda);align-items:start}
+.agd__d{border:0;background:none;color:var(--tinta-suave);display:grid;justify-items:center;font:inherit;padding:0}
+.agd__d b{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--tinta)}
+.agd--hoje .agd__d b{background:var(--ouro);color:var(--sobre-ouro)}
+.agd p{margin:12px 0}
+.gmes{grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.gmes .mes__dia{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;min-height:76px;padding:2px;border:0;border-top:1px solid var(--borda);border-radius:0;background:none;box-shadow:none;aspect-ratio:auto;overflow:hidden}
+.gmes b{font-size:.75rem;font-weight:600;align-self:center;width:22px;height:22px;line-height:22px;border-radius:50%}
+.gmes .mes__dia--hoje b{background:var(--ouro);color:var(--sobre-ouro)}
+.ev{font-size:.625rem;text-align:left;white-space:nowrap;overflow:hidden;border-radius:4px;padding:0 3px;background:var(--acento-fundo);color:var(--tinta)}
+.ev[data-t="trabalho"]{background:var(--azul-fundo)}
+.ev[data-t="remedio"]{background:var(--verde-fundo)}
+.ev[data-t="conta"],.ev[data-t="prova"]{background:var(--laranja-fundo)}
+
+/* Humor: uma grade só, mesmas alturas */
+.cartao-humor{padding:var(--e4)}
+.cartao-humor fieldset{border:0;padding:0;margin:0;min-width:0}
+.niveis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nivel span{height:88px;box-sizing:border-box;border-width:1px}
+.cartao-humor .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:var(--e2)}
+.cartao-humor .chips:has([name="energia"]){grid-template-columns:repeat(5,minmax(0,1fr))}
+.cartao-humor .chips:has([name="estimulo"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+.cartao-humor .chip{display:grid}
+.cartao-humor .chip span{display:grid;place-items:center;text-align:center;min-height:48px;padding:4px;box-sizing:border-box;border-radius:var(--r-p);line-height:1.2}
+
+/* Resumo do Hoje sem texto cortado */
+.kpi-v,.kpi-s{white-space:normal}
+.kpi-v{font-size:1.05rem}

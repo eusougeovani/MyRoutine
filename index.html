@@ -97,10 +97,6 @@
       </details>
     </section>
     <section data-view="calendario" hidden data-swipe-prev="#cal-ant" data-swipe-next="#cal-prox">
-      <div id="provas-card" class="provas" hidden>
-        <div class="provas__topo"><strong>Próximas provas</strong><button class="btn btn--fantasma" id="prova-nova">+ Prova</button></div>
-        <div id="provas-lista" class="itens"></div>
-      </div>
       <div class="seg" role="group" aria-label="Visão do calendário">
         <button data-modo="dia">Dia</button><button data-modo="semana">Semana</button><button data-modo="mes">Mês</button>
       </div>
@@ -116,6 +112,10 @@
       </div>
       <button id="cal-hoje" class="btn btn--fantasma">Ir para hoje</button>
       <div id="cal-corpo"></div>
+      <div id="provas-card" class="provas" hidden>
+        <div class="provas__topo"><strong>Próximas provas</strong><button class="btn btn--fantasma" id="prova-nova">+ Prova</button></div>
+        <div id="provas-lista" class="itens"></div>
+      </div>
     </section>
     <section data-view="humor" hidden>
       <form id="humor-form" class="cartao-humor">

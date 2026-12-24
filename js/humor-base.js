@@ -3,7 +3,7 @@ const BOCAS = ["M8 16.2q4-4.4 8 0", "M8.6 15.6q3.4-2.8 6.8 0", "M8.6 15h6.8", "M
 export const rosto = n => `<svg class="rosto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".9" fill="currentColor" stroke="none"/><path d="${BOCAS[n - 1]}"/></svg>`;
 
 export const NIVEIS = [
-  { n: 1, e: rosto(1), r: "Muito mal" }, { n: 2, e: rosto(2), r: "Mal" }, { n: 3, e: rosto(3), r: "Mais ou menos" },
+  { n: 1, e: rosto(1), r: "Muito mal" }, { n: 2, e: rosto(2), r: "Mal" }, { n: 3, e: rosto(3), r: "Médio" },
   { n: 4, e: rosto(4), r: "Bem" }, { n: 5, e: rosto(5), r: "Muito bem" }
 ];
 export const TAGS = ["Dormi mal", "Cansaço", "Ansiedade", "Irritação", "Sobrecarga sensorial",
