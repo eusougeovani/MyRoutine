@@ -10,6 +10,7 @@ import { iniciarGestos } from "./gestos.js";
 import { aviso } from "./avisos.js";
 import { iniciarTrabalho, pararTrabalho } from "./trabalho.js";
 import { prefs, aplicar, salvar } from "./prefs.js";
+import "./calma-ler.js";
 import { abrirConfig } from "./config-ui.js";
 import { iniciarPendencias, pararPendencias } from "./pendencias.js";
 import { iniciarPWA, observarSW } from "./pwa.js";

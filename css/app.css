@@ -504,3 +504,7 @@ html[data-simples="1"] #painel{display:none}
 .tempo>.item--trabalho{background:var(--azul-fundo)}
 .tempo>.item--remedio{background:var(--verde-fundo)}
 .tempo>.item--conta,.tempo>.item--prova{background:var(--laranja-fundo)}
+.pap{overflow-y:auto}
+.pap[open]{justify-content:safe center}
+.pap>*{flex-shrink:0}
+.pap textarea{font:inherit;padding:var(--e3);border-radius:var(--r-m);border:1px solid var(--borda-forte);background:var(--superficie);color:var(--tinta)}
